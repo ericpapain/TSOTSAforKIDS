@@ -73,7 +73,7 @@ class Product(Base):
 
 
 class ProductFoodAssociation(Base):
-    """Many-to-many persistent association between a reference therapeutic product and a local equivalent food."""
+    """Many-to-many persistent association between therapeutic products and local foods."""
 
     __tablename__ = "product_food_associations"
     __table_args__ = (

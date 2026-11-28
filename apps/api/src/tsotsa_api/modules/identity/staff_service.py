@@ -227,8 +227,7 @@ class StaffService:
             u
             for u in users
             if any(
-                ur.role and ur.role.code in ("caregiver", "super_caregiver")
-                for ur in u.user_roles
+                ur.role and ur.role.code in ("caregiver", "super_caregiver") for ur in u.user_roles
             )
         ]
 
@@ -247,9 +246,7 @@ class StaffService:
                 else None
             )
             facility_name = (
-                org_map.get(org_id_str, "Hôpital de référence")
-                if org_id_str
-                else "Non rattaché"
+                org_map.get(org_id_str, "Hôpital de référence") if org_id_str else "Non rattaché"
             )
             spec = (
                 u.caregiver_profile.speciality
@@ -264,18 +261,20 @@ class StaffService:
                         user_email = ident.email
                         break
 
-            results.append({
-                "id": u.id,
-                "name": u.display_name or f"Dr. {u.first_name} {u.last_name}".strip(),
-                "email": user_email,
-                "facility": facility_name,
-                "specialty": spec,
-                "is_super_caregiver": is_super,
-                "canReadAll": "patients.read_all" in u_perms,
-                "canAssign": "patients.assign" in u_perms,
-                "canValidateStaff": "staff.validate" in u_perms,
-                "canManageTrash": "trash.manage" in u_perms,
-            })
+            results.append(
+                {
+                    "id": u.id,
+                    "name": u.display_name or f"Dr. {u.first_name} {u.last_name}".strip(),
+                    "email": user_email,
+                    "facility": facility_name,
+                    "specialty": spec,
+                    "is_super_caregiver": is_super,
+                    "canReadAll": "patients.read_all" in u_perms,
+                    "canAssign": "patients.assign" in u_perms,
+                    "canValidateStaff": "staff.validate" in u_perms,
+                    "canManageTrash": "trash.manage" in u_perms,
+                }
+            )
         return results
 
     async def list_field_agents(self, actor: User) -> list[dict]:
@@ -298,7 +297,8 @@ class StaffService:
         users = list(res.scalars().all())
 
         agents = [
-            u for u in users
+            u
+            for u in users
             if any(ur.role and ur.role.code == "field_agent" for ur in u.user_roles)
         ]
 
@@ -317,14 +317,16 @@ class StaffService:
                 else "Centre"
             )
 
-            results.append({
-                "id": u.id,
-                "name": u.display_name or f"{u.first_name} {u.last_name}".strip(),
-                "email": user_email,
-                "locality": u.locality or "Yaoundé",
-                "region": region,
-                "canCreateLocalProducts": "products.local.create" in u_perms,
-                "canManageTrash": "trash.manage" in u_perms,
-                "canDeleteAssigned": "children.delete_assigned" in u_perms,
-            })
+            results.append(
+                {
+                    "id": u.id,
+                    "name": u.display_name or f"{u.first_name} {u.last_name}".strip(),
+                    "email": user_email,
+                    "locality": u.locality or "Yaoundé",
+                    "region": region,
+                    "canCreateLocalProducts": "products.local.create" in u_perms,
+                    "canManageTrash": "trash.manage" in u_perms,
+                    "canDeleteAssigned": "children.delete_assigned" in u_perms,
+                }
+            )
         return results

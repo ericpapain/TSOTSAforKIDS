@@ -76,7 +76,8 @@ class PermissionsService:
         if not is_admin:
             if not ({"caregiver", "field_agent"} & set(target_roles)):
                 raise ForbiddenError(
-                    "Les super soignants peuvent déléguer des droits uniquement à des soignants ou agents de terrain."
+                    "Les super soignants peuvent déléguer des droits uniquement à des soignants "
+                    "ou agents de terrain."
                 )
 
         # 5. Retrieve permission entity

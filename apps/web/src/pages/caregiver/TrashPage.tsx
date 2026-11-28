@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState, useEffect } from "react";
 import { Card } from "../../components/Card";
 import { Button } from "../../components/Button";

@@ -95,6 +95,7 @@ class PatientValidationService:
 
         p_ids = [p.id for p in persons]
         from tsotsa_api.modules.food_database.models import Region
+
         reg_res = await self.session.execute(select(Region))
         reg_map = {r.id: r.name for r in reg_res.scalars().all()}
 

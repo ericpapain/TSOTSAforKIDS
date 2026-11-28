@@ -181,8 +181,7 @@ class PersonsRepository:
         if not clean_ids:
             return {}
         stmt = text(
-            "SELECT HEX(id), display_name, first_name, last_name "
-            "FROM users WHERE id IN :ids"
+            "SELECT HEX(id), display_name, first_name, last_name FROM users WHERE id IN :ids"
         )
         res = await self.session.execute(stmt, {"ids": tuple(clean_ids)})
         mapping: dict[str, str] = {}

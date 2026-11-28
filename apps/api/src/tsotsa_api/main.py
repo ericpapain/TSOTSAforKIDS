@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+import tsotsa_api.modules.food_database.models  # noqa: F401 (ensure Region is in Base.metadata)
 from tsotsa_api.core.config import Settings, get_settings
 from tsotsa_api.core.database import check_database_connection, get_db_session
 from tsotsa_api.core.errors import (
@@ -80,7 +81,6 @@ from tsotsa_api.modules.reference_products import (
     reference_products_admin_router,
 )
 from tsotsa_api.modules.schedules import schedules_router
-import tsotsa_api.modules.food_database.models  # noqa: F401 (ensure Region is in Base.metadata)
 
 logger = get_logger(__name__)
 

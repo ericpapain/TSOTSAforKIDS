@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tsotsa_api.core.database import get_db_session
-from tsotsa_api.modules.identity.dependencies import get_current_user, require_role
+from tsotsa_api.modules.identity.dependencies import get_current_user
 from tsotsa_api.modules.identity.models import User
 from tsotsa_api.modules.identity.permissions_service import PermissionsService
 from tsotsa_api.modules.persons.models import Person, PersonLink
@@ -46,6 +46,7 @@ class TrashedParentFamilyItem(BaseModel):
 
 async def _require_trash_access(user: User, session: AsyncSession) -> None:
     from tsotsa_api.modules.identity.repository import IdentityRepository
+
     repo = IdentityRepository(session)
     roles = await repo.get_user_role_codes(user.id)
     if "admin" in roles or "super_caregiver" in roles:
@@ -105,7 +106,8 @@ async def list_trash_items(
         result.append(
             TrashedParentFamilyItem(
                 parent_id=parent.id,
-                parent_name=parent.display_name or f"{parent.first_name} {parent.last_name}".strip(),
+                parent_name=parent.display_name
+                or f"{parent.first_name} {parent.last_name}".strip(),
                 parent_email=getattr(parent, "email", None),
                 parent_phone=getattr(parent, "phone", None),
                 locality=parent.locality,

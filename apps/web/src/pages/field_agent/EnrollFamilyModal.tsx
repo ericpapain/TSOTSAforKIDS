@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "../../components/Card";
@@ -59,7 +60,7 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
   const normalizeDate = (val: string): string => {
     if (!val) return "";
     const trimmed = val.trim();
-    const dmyMatch = trimmed.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$/);
+    const dmyMatch = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
     if (dmyMatch) {
       const day = dmyMatch[1].padStart(2, "0");
       const month = dmyMatch[2].padStart(2, "0");

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
@@ -13,7 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from tsotsa_api.core.database import get_db_session
 from tsotsa_api.i18n import resolve_request_locale
 from tsotsa_api.modules.food_database.models import Food
-from tsotsa_api.modules.identity import get_current_user, get_optional_user, is_user_admin, require_role
+from tsotsa_api.modules.identity import (
+    get_current_user,
+    get_optional_user,
+    is_user_admin,
+    require_role,
+)
 from tsotsa_api.modules.reference_products.models import ProductFoodAssociation
 from tsotsa_api.modules.reference_products.schemas import (
     ProductDetailRead,
@@ -186,6 +191,7 @@ async def create_product_association(
             break
     if not is_authorized:
         from tsotsa_api.modules.identity.permissions_service import PermissionsService
+
         perms = PermissionsService(db)
         eff = await perms.get_effective_permissions(current_user.id)
         if "products.associate" in eff or "products.reference.manage" in eff:
@@ -214,7 +220,9 @@ async def create_product_association(
             food_id=payload.food_id,
             portion_grams=Decimal(str(payload.portion_grams)),
             spoons_equivalent=Decimal(str(payload.spoons_equivalent)),
-            energy_kcal=Decimal(str(payload.energy_kcal)) if payload.energy_kcal is not None else None,
+            energy_kcal=Decimal(str(payload.energy_kcal))
+            if payload.energy_kcal is not None
+            else None,
             notes=payload.notes,
             created_by=current_user.id,
         )

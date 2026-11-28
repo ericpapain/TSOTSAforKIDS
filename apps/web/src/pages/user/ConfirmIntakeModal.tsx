@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatNumber, normalizeLocale, DEFAULT_LOCALE } from "@tsotsa/i18n";

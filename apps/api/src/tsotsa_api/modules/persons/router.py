@@ -198,9 +198,7 @@ async def get_caregiver_establishment_person(
     )
 
 
-@caregiver_persons_router.get(
-    "/patients/my", response_model=list[CaregiverPersonRead]
-)
+@caregiver_persons_router.get("/patients/my", response_model=list[CaregiverPersonRead])
 async def list_my_assigned_patients(
     caregiver: Any = Depends(require_verified_caregiver),
     db: AsyncSession = Depends(get_db_session),

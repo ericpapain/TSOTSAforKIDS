@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, date, datetime
-from typing import Annotated, Literal
+from datetime import UTC, datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,7 +18,6 @@ from tsotsa_api.modules.identity.dependencies import get_current_user, require_r
 from tsotsa_api.modules.identity.models import User
 from tsotsa_api.modules.identity.repository import IdentityRepository
 from tsotsa_api.modules.persons.field_agent_schemas import (
-    ChildEnrollmentItem,
     ChildUpdateRequest,
     EnrolledChildRead,
     FamilyEnrollmentRequest,
@@ -34,9 +32,6 @@ from tsotsa_api.modules.persons.models import (
 from tsotsa_api.modules.persons.repository import PersonsRepository
 
 field_agent_router = APIRouter(prefix="/field-agent", tags=["Field Agent Operations"])
-
-
-
 
 
 @field_agent_router.post(
@@ -72,11 +67,8 @@ async def enroll_family_from_field(
 
     if not parent_user and clean_phone:
         from tsotsa_api.modules.identity.models import UserIdentity
-        phone_stmt = (
-            select(UserIdentity)
-            .where(UserIdentity.phone_e164 == clean_phone)
-            .limit(1)
-        )
+
+        phone_stmt = select(UserIdentity).where(UserIdentity.phone_e164 == clean_phone).limit(1)
         phone_res = await session.execute(phone_stmt)
         phone_ident = phone_res.scalar_one_or_none()
         if phone_ident:
@@ -311,12 +303,16 @@ async def delete_child_by_agent(
     active_care = care_res.scalar_one_or_none()
     if active_care:
         from tsotsa_api.modules.identity.permissions_service import PermissionsService
+
         perms = PermissionsService(session)
         has_delete_perm = await perms.has_permission(current_user.id, "children.delete_assigned")
         if not has_delete_perm:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Cet enfant est suivi par un médecin traitant. La suppression est verrouillée.",
+                detail=(
+                    "Cet enfant est suivi par un médecin traitant. "
+                    "La suppression est verrouillée."
+                ),
             )
 
     now = datetime.now(UTC)
@@ -325,9 +321,6 @@ async def delete_child_by_agent(
     child.status = "archived"
     await session.commit()
     return {"status": "deleted", "person_id": person_id}
-
-
-
 
 
 @field_agent_router.get(
@@ -389,6 +382,7 @@ async def list_enrolled_families_tree(
 
     # Resolve regions
     from tsotsa_api.modules.food_database.models import Region
+
     reg_res = await session.execute(select(Region))
     reg_names = {r.id: r.name for r in reg_res.scalars().all()}
 
@@ -415,7 +409,8 @@ async def list_enrolled_families_tree(
         tree.append(
             FamilyTreeNode(
                 parent_id=parent.id,
-                parent_name=parent.display_name or f"{parent.first_name} {parent.last_name}".strip(),
+                parent_name=parent.display_name
+                or f"{parent.first_name} {parent.last_name}".strip(),
                 parent_phone=getattr(parent, "phone", None),
                 parent_email=getattr(parent, "email", None),
                 region_name=reg_names.get(parent.preferred_region_id, "Littoral"),
