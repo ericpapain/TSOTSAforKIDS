@@ -262,6 +262,46 @@ export interface paths {
         patch: operations["patch_me_v1_auth_me_patch"];
         trace?: never;
     };
+    "/v1/auth/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mise à jour complète des informations personnelles
+         * @description Update first_name, last_name, phone, locality and preferred_locale.
+         */
+        put: operations["update_full_profile_v1_auth_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Changement de mot de passe
+         * @description Verify old password and update to new bcrypt hashed password.
+         */
+        post: operations["change_password_v1_auth_me_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -286,6 +326,46 @@ export interface paths {
         patch: operations["patch_me_v1_me_patch"];
         trace?: never;
     };
+    "/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mise à jour complète des informations personnelles
+         * @description Update first_name, last_name, phone, locality and preferred_locale.
+         */
+        put: operations["update_full_profile_v1_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Changement de mot de passe
+         * @description Verify old password and update to new bcrypt hashed password.
+         */
+        post: operations["change_password_v1_me_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/pending": {
         parameters: {
             query?: never;
@@ -298,6 +378,46 @@ export interface paths {
          * @description Retrieve caregivers and field agents awaiting validation.
          */
         get: operations["list_pending_staff_v1_staff_pending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les praticiens actifs pour nomination et association
+         * @description Retrieve active caregivers and doctors.
+         */
+        get: operations["list_doctors_v1_staff_doctors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/field-agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les agents de terrain actifs pour délégation de droits
+         * @description Retrieve active field agents and their permissions.
+         */
+        get: operations["list_field_agents_v1_staff_field_agents_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -361,6 +481,26 @@ export interface paths {
          * @description Soft delete user account.
          */
         delete: operations["delete_user_v1_staff__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/promote-super-caregiver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nommer un autre Super Soignant
+         * @description Promote another caregiver to Super Caregiver coordinator.
+         */
+        post: operations["promote_super_caregiver_v1_staff_promote_super_caregiver_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -701,6 +841,50 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product_id}/associations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Product Associations
+         * @description Retrieve all local foods associated with a reference therapeutic product.
+         */
+        get: operations["list_product_associations_v1_products__product_id__associations_get"];
+        put?: never;
+        /**
+         * Create Product Association
+         * @description Associate a local food to a reference product.
+         */
+        post: operations["create_product_association_v1_products__product_id__associations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product_id}/associations/{food_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Product Association
+         * @description Remove association between reference product and local food.
+         */
+        delete: operations["delete_product_association_v1_products__product_id__associations__food_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1370,6 +1554,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/field-agent/enroll-family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enroll Family From Field
+         * @description Enroll a family with parent account and children dossiers.
+         */
+        post: operations["enroll_family_from_field_v1_field_agent_enroll_family_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/field-agent/families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Enrolled Families
+         * @description List all children enrolled or monitored by this field agent.
+         */
+        get: operations["list_enrolled_families_v1_field_agent_families_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/field-agent/children/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Child By Agent
+         * @description Update child demographic information.
+         */
+        put: operations["update_child_by_agent_v1_field_agent_children__person_id__put"];
+        post?: never;
+        /**
+         * Delete Child By Agent
+         * @description Delete / archive an enrolled child.
+         */
+        delete: operations["delete_child_by_agent_v1_field_agent_children__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/field-agent/families-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Enrolled Families Tree
+         * @description Retrieve enrolled families grouped hierarchically with their children.
+         */
+        get: operations["list_enrolled_families_tree_v1_field_agent_families_tree_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/caregiver/organizations/{org_id}/persons": {
         parameters: {
             query?: never;
@@ -1410,6 +1678,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/caregiver/patients/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Assigned Patients
+         * @description List patients strictly assigned to this caregiver.
+         */
+        get: operations["list_my_assigned_patients_v1_caregiver_patients_my_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/patients/pending": {
         parameters: {
             query?: never;
@@ -1422,6 +1710,26 @@ export interface paths {
          * @description List patients awaiting validation (requires patients.validate).
          */
         get: operations["list_pending_patients_v1_patients_pending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/patients/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister tous les patients du réseau
+         * @description Retrieve all followed patients across the network.
+         */
+        get: operations["list_all_patients_v1_patients_all_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1464,6 +1772,106 @@ export interface paths {
          * @description Assign patient to an approved caregiver (requires patients.assign).
          */
         post: operations["assign_patient_caregiver_v1_patients__person_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/patients/{person_id}/validate-and-assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate And Assign Patient
+         * @description Validate or refuse a patient and assign doctor / field agent.
+         */
+        post: operations["validate_and_assign_patient_v1_patients__person_id__validate_and_assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/patients/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Patient By Staff
+         * @description Delete / archive a patient with reason (requires patients.validate).
+         */
+        delete: operations["delete_patient_by_staff_v1_patients__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trash/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trash Items
+         * @description List all soft-deleted parents and children in trash.
+         */
+        get: operations["list_trash_items_v1_trash_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trash/parents/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Move Parent To Trash
+         * @description Move a parent account and associated children to trash.
+         */
+        delete: operations["move_parent_to_trash_v1_trash_parents__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trash/parents/{user_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Parent From Trash
+         * @description Restore a soft-deleted parent and their children from trash.
+         */
+        post: operations["restore_parent_from_trash_v1_trash_parents__user_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2947,6 +3355,57 @@ export interface components {
             has_active_consent: boolean;
         };
         /**
+         * ChangePasswordRequest
+         * @description Payload to update password with verification of old password.
+         */
+        ChangePasswordRequest: {
+            /** Old Password */
+            old_password: string;
+            /** New Password */
+            new_password: string;
+        };
+        /** ChildEnrollmentItem */
+        ChildEnrollmentItem: {
+            /** First Name */
+            first_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "M" | "F";
+            /** Weight Kg */
+            weight_kg?: number | null;
+            /** Height Cm */
+            height_cm?: number | null;
+            /** Muac Mm */
+            muac_mm?: number | null;
+            /**
+             * Edema
+             * @default false
+             */
+            edema: boolean;
+        };
+        /** ChildUpdateRequest */
+        ChildUpdateRequest: {
+            /** First Name */
+            first_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "M" | "F";
+        };
+        /**
          * ClinicalAssessmentCreate
          * @description Medical assessment submitted by an authorized caregiver.
          */
@@ -3105,6 +3564,25 @@ export interface components {
              */
             published_at: string;
         };
+        /** CreateAssociationRequest */
+        CreateAssociationRequest: {
+            /** Food Id */
+            food_id: string;
+            /**
+             * Portion Grams
+             * @default 100
+             */
+            portion_grams: number;
+            /**
+             * Spoons Equivalent
+             * @default 6.67
+             */
+            spoons_equivalent: number;
+            /** Energy Kcal */
+            energy_kcal?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /**
          * CustomProductCreate
          * @description Payload for a user creating a custom product.
@@ -3251,12 +3729,12 @@ export interface components {
         EmailLoginRequest: {
             /**
              * Email
-             * Format: email
+             * @description Email address
              */
             email: string;
             /**
              * Password
-             * @description Password between 8 and 72 characters
+             * @description Password string
              */
             password: string;
         };
@@ -3312,6 +3790,37 @@ export interface components {
              * @description One-time verification token
              */
             token: string;
+        };
+        /** EnrolledChildRead */
+        EnrolledChildRead: {
+            /** Id */
+            id: string;
+            /** Pseudonym */
+            pseudonym: string;
+            /** First Name */
+            first_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Sex */
+            sex: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Parent Name */
+            parent_name?: string | null;
+            /** Parent Email */
+            parent_email?: string | null;
+            /** Parent Phone */
+            parent_phone?: string | null;
+            /** Assigned Doctor Name */
+            assigned_doctor_name?: string | null;
         };
         /**
          * EquivalenceResponse
@@ -3506,6 +4015,53 @@ export interface components {
              */
             flag?: string | null;
         };
+        /** FamilyEnrollmentRequest */
+        FamilyEnrollmentRequest: {
+            /** Parent First Name */
+            parent_first_name: string;
+            /** Parent Last Name */
+            parent_last_name: string;
+            /** Parent Email */
+            parent_email?: string | null;
+            /** Parent Phone */
+            parent_phone: string;
+            /**
+             * Parent Password
+             * @default Tsotsa2026!Famille
+             */
+            parent_password: string;
+            /** Region Id */
+            region_id?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Children */
+            children: components["schemas"]["ChildEnrollmentItem"][];
+        };
+        /** FamilyTreeNode */
+        FamilyTreeNode: {
+            /** Parent Id */
+            parent_id: string;
+            /** Parent Name */
+            parent_name: string;
+            /** Parent Phone */
+            parent_phone?: string | null;
+            /** Parent Email */
+            parent_email?: string | null;
+            /** Region Name */
+            region_name?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Children
+             * @default []
+             */
+            children: components["schemas"]["TreeChildItem"][];
+        };
         /**
          * FoodDetailRead
          * @description Complete food representation with composition, local names and sources.
@@ -3640,6 +4196,22 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /**
+         * FullProfileUpdateRequest
+         * @description Payload to update personal info.
+         */
+        FullProfileUpdateRequest: {
+            /** First Name */
+            first_name?: string | null;
+            /** Last Name */
+            last_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Preferred Locale */
+            preferred_locale?: ("fr" | "en") | null;
         };
         /**
          * GoogleLoginRequest
@@ -4977,6 +5549,33 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * PatientDeleteRequest
+         * @description Payload to delete or archive a patient record with a reason.
+         */
+        PatientDeleteRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * PatientValidateAndAssignRequest
+         * @description Payload to validate a patient and simultaneously assign attending doctor and field agent.
+         */
+        PatientValidateAndAssignRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "validated" | "refused";
+            /** Doctor Id */
+            doctor_id?: string | null;
+            /** Field Agent Id */
+            field_agent_id?: string | null;
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
          * PatientValidationRequest
          * @description Payload to validate or refuse a pending patient registration.
          */
@@ -5020,6 +5619,14 @@ export interface components {
             validated_at?: string | null;
             /** Refusal Reason */
             refusal_reason?: string | null;
+            /** Registered By Name */
+            registered_by_name?: string | null;
+            /** Registered By Role */
+            registered_by_role?: string | null;
+            /** Assigned Doctor Name */
+            assigned_doctor_name?: string | null;
+            /** Assigned Field Agent Name */
+            assigned_field_agent_name?: string | null;
         };
         /**
          * PermissionGrantRequest
@@ -5177,6 +5784,15 @@ export interface components {
             /** Is Primary */
             is_primary?: boolean | null;
             /**
+             * Status
+             * @default pending
+             */
+            status: string;
+            /** Doctor Id */
+            doctor_id?: string | null;
+            /** Doctor Name */
+            doctor_name?: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -5328,6 +5944,25 @@ export interface components {
              */
             created_at: string;
         };
+        /** ProductAssociationItemRead */
+        ProductAssociationItemRead: {
+            /** Id */
+            id: string;
+            /** Product Id */
+            product_id: string;
+            /** Food Id */
+            food_id: string;
+            /** Food Name */
+            food_name: string;
+            /** Portion Grams */
+            portion_grams: number;
+            /** Spoons Equivalent */
+            spoons_equivalent: number;
+            /** Energy Kcal */
+            energy_kcal?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /**
          * ProductDetailRead
          * @description Detailed representation of a product with composition and essential nutrients.
@@ -5443,6 +6078,11 @@ export interface components {
             label_photo_file?: string | null;
             /** Source Reference */
             source_reference?: string | null;
+        };
+        /** PromoteSuperCaregiverRequest */
+        PromoteSuperCaregiverRequest: {
+            /** Caregiver Id */
+            caregiver_id: string;
         };
         /**
          * ReferenceProductCreate
@@ -5705,6 +6345,75 @@ export interface components {
             expires_in: number;
             user: components["schemas"]["UserProfileResponse"];
         };
+        /** TrashedChildItem */
+        TrashedChildItem: {
+            /** Id */
+            id: string;
+            /** Pseudonym */
+            pseudonym: string;
+            /** First Name */
+            first_name: string;
+            /** Birth Date */
+            birth_date: string;
+            /** Sex */
+            sex: string;
+            /** Status */
+            status: string;
+            /** Deleted At */
+            deleted_at?: string | null;
+        };
+        /** TrashedParentFamilyItem */
+        TrashedParentFamilyItem: {
+            /** Parent Id */
+            parent_id: string;
+            /** Parent Name */
+            parent_name: string;
+            /** Parent Email */
+            parent_email?: string | null;
+            /** Parent Phone */
+            parent_phone?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Deleted At */
+            deleted_at?: string | null;
+            /** Deleted By Name */
+            deleted_by_name?: string | null;
+            /**
+             * Children
+             * @default []
+             */
+            children: components["schemas"]["TrashedChildItem"][];
+        };
+        /** TreeChildItem */
+        TreeChildItem: {
+            /** Id */
+            id: string;
+            /** Pseudonym */
+            pseudonym: string;
+            /** First Name */
+            first_name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Sex */
+            sex: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Assigned Doctor Name */
+            assigned_doctor_name?: string | null;
+            /**
+             * Is Deletion Locked
+             * @default false
+             */
+            is_deletion_locked: boolean;
+        };
         /**
          * UserProfileResponse
          * @description Public user identity and profile view.
@@ -5730,6 +6439,10 @@ export interface components {
             preferred_locale: "fr" | "en";
             /** Status */
             status: string;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
             /** Roles */
             roles?: string[];
             /** Permissions */
@@ -6218,6 +6931,72 @@ export interface operations {
             };
         };
     };
+    update_full_profile_v1_auth_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FullProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_v1_auth_me_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_me_v1_me_get: {
         parameters: {
             query?: never;
@@ -6271,6 +7050,72 @@ export interface operations {
             };
         };
     };
+    update_full_profile_v1_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FullProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_v1_me_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_pending_staff_v1_staff_pending_get: {
         parameters: {
             query?: never;
@@ -6287,6 +7132,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserProfileResponse"][];
+                };
+            };
+        };
+    };
+    list_doctors_v1_staff_doctors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    list_field_agents_v1_staff_field_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
         };
@@ -6367,6 +7256,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_super_caregiver_v1_staff_promote_super_caregiver_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoteSuperCaregiverRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -6920,6 +7842,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductDetailRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_product_associations_v1_products__product_id__associations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductAssociationItemRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_product_association_v1_products__product_id__associations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssociationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_product_association_v1_products__product_id__associations__food_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8124,6 +9148,149 @@ export interface operations {
             };
         };
     };
+    enroll_family_from_field_v1_field_agent_enroll_family_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyEnrollmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enrolled_families_v1_field_agent_families_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolledChildRead"][];
+                };
+            };
+        };
+    };
+    update_child_by_agent_v1_field_agent_children__person_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChildUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolledChildRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_child_by_agent_v1_field_agent_children__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enrolled_families_tree_v1_field_agent_families_tree_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyTreeNode"][];
+                };
+            };
+        };
+    };
     list_caregiver_establishment_persons_v1_caregiver_organizations__org_id__persons_get: {
         parameters: {
             query?: never;
@@ -8187,6 +9354,26 @@ export interface operations {
             };
         };
     };
+    list_my_assigned_patients_v1_caregiver_patients_my_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaregiverPersonRead"][];
+                };
+            };
+        };
+    };
     list_pending_patients_v1_patients_pending_get: {
         parameters: {
             query?: never;
@@ -8203,6 +9390,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingPatientRead"][];
+                };
+            };
+        };
+    };
+    list_all_patients_v1_patients_all_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
         };
@@ -8256,6 +9465,164 @@ export interface operations {
                 "application/json": components["schemas"]["PatientAssignRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_and_assign_patient_v1_patients__person_id__validate_and_assign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientValidateAndAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingPatientRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_patient_by_staff_v1_patients__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientDeleteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trash_items_v1_trash_items_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrashedParentFamilyItem"][];
+                };
+            };
+        };
+    };
+    move_parent_to_trash_v1_trash_parents__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_parent_from_trash_v1_trash_parents__user_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
