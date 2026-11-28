@@ -118,11 +118,9 @@ async def list_trash_items(
 
     # 2. Also find any orphaned deleted children without parent in result
     already_seen_child_ids = {c.id for p in result for c in p.children}
-    child_stmt = (
-        select(Person)
-        .where(Person.deleted_at.isnot(None))
-        .where(Person.id.not_in(already_seen_child_ids) if already_seen_child_ids else True)
-    )
+    child_stmt = select(Person).where(Person.deleted_at.isnot(None))
+    if already_seen_child_ids:
+        child_stmt = child_stmt.where(Person.id.not_in(already_seen_child_ids))
     isolated_children = list((await session.execute(child_stmt)).scalars().all())
     if isolated_children:
         result.append(

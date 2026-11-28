@@ -223,7 +223,7 @@ async def list_my_assigned_patients(
                 pseudonym=person.pseudonym,
                 first_name=person.first_name,
                 birth_date=person.birth_date,
-                sex=person.sex,
+                sex="M" if person.sex == "M" else "F",
                 region_id=person.region_id,
                 organization_id=care.organization_id,
                 primary_caregiver_id=care.primary_caregiver_id,

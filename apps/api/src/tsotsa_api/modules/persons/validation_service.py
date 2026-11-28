@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +28,7 @@ class PatientValidationService:
         if perm not in perms:
             raise ForbiddenError(f"Droit insuffisant : '{perm}' requis pour cette action.")
 
-    async def list_pending_patients(self, actor: User) -> list[Person]:
+    async def list_pending_patients(self, actor: User) -> list[dict[str, Any]]:
         """List patients awaiting validation (requires patients.validate)."""
         await self._require_perm(actor, "patients.validate")
         stmt = (
@@ -60,9 +61,9 @@ class PatientValidationService:
                     role_name,
                 )
 
-        result: list[dict] = []
+        result: list[dict[str, Any]] = []
         for p in persons:
-            c_info = creators.get(p.created_by, ("Parent (Auto-inscription)", "Parent"))
+            c_info = creators.get(p.created_by or "", ("Parent (Auto-inscription)", "Parent"))
             result.append(
                 {
                     "id": p.id,
@@ -81,7 +82,7 @@ class PatientValidationService:
             )
         return result
 
-    async def list_all_patients(self, actor: User) -> list[dict]:
+    async def list_all_patients(self, actor: User) -> list[dict[str, Any]]:
         """List all followed patients across the network."""
         perms = await self.permissions.get_effective_permissions(actor.id)
         if not ({"patients.read_all", "patients.assign", "patients.validate"} & perms):
@@ -114,7 +115,7 @@ class PatientValidationService:
         }
 
         today = datetime.now(UTC).date()
-        result = []
+        result: list[dict[str, Any]] = []
         for p in persons:
             doc_id, doc_name = doc_map.get(p.id, (None, "Non assigné"))
             age_str = "—"
@@ -145,7 +146,7 @@ class PatientValidationService:
                     "birth_date": str(p.birth_date),
                     "age": age_str,
                     "gender": "Garçon" if p.sex == "M" else "Fille",
-                    "region": reg_map.get(p.region_id, p.region_id or "Littoral"),
+                    "region": reg_map.get(p.region_id or "", p.region_id or "Littoral"),
                     "facility": "Hôpital de référence",
                     "status": stat,
                     "assignedDoctorId": doc_id,

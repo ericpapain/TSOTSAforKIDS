@@ -413,7 +413,7 @@ async def list_enrolled_families_tree(
                 or f"{parent.first_name} {parent.last_name}".strip(),
                 parent_phone=getattr(parent, "phone", None),
                 parent_email=getattr(parent, "email", None),
-                region_name=reg_names.get(parent.preferred_region_id, "Littoral"),
+                region_name=reg_names.get(parent.preferred_region_id or "", "Littoral"),
                 locality=parent.locality,
                 created_at=parent.created_at,
                 children=ch_items,

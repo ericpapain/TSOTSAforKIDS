@@ -55,7 +55,6 @@ class Person(Base):
         onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
-    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     deleted_by: Mapped[str | None] = mapped_column(
         BinaryUUID, ForeignKey("users.id"), nullable=True
     )

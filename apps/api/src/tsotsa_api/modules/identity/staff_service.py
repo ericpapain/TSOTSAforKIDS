@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -204,7 +205,7 @@ class StaffService:
             self.session.add(UserRole(user_id=target_user_id, role_id=role.id))
             await self.session.flush()
 
-    async def list_doctors(self, actor: User) -> list[dict]:
+    async def list_doctors(self, actor: User) -> list[dict[str, Any]]:
         """List active doctors and caregivers for nomination, assignment, and delegations."""
         perms = await self.permissions.get_effective_permissions(actor.id)
         if not ({"permissions.manage", "staff.validate", "patients.assign"} & perms):
@@ -277,7 +278,7 @@ class StaffService:
             )
         return results
 
-    async def list_field_agents(self, actor: User) -> list[dict]:
+    async def list_field_agents(self, actor: User) -> list[dict[str, Any]]:
         """List active field agents with their current delegated permissions."""
         perms = await self.permissions.get_effective_permissions(actor.id)
         if not ({"permissions.manage", "staff.validate"} & perms):

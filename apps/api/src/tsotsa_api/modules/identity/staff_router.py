@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -64,7 +66,7 @@ async def list_pending_staff(
 async def list_doctors(
     actor: User = Depends(require_permission("staff.validate")),
     db: AsyncSession = Depends(get_db_session),
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Retrieve active caregivers and doctors."""
     service = StaffService(db)
     return await service.list_doctors(actor)
@@ -78,7 +80,7 @@ async def list_doctors(
 async def list_field_agents(
     actor: User = Depends(require_permission("staff.validate")),
     db: AsyncSession = Depends(get_db_session),
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Retrieve active field agents and their permissions."""
     service = StaffService(db)
     return await service.list_field_agents(actor)

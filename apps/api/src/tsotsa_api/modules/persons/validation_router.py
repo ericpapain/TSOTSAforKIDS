@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,7 +45,7 @@ async def list_pending_patients(
 async def list_all_patients(
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_db_session)],
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Retrieve all followed patients across the network."""
     service = PatientValidationService(session)
     return await service.list_all_patients(current_user)
