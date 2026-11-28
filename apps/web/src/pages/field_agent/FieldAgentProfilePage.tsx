@@ -1,55 +1,28 @@
+/* eslint-disable i18next/no-literal-string */
 import React from "react";
-import { useTranslation } from "react-i18next";
-import { Card } from "../../components/Card";
-import { useAuth } from "../../api/authContext";
+import { ProfileSecurityComponent } from "../../components/ProfileSecurityComponent";
 
 export const FieldAgentProfilePage: React.FC = () => {
-  const { t } = useTranslation("common");
-  const { session } = useAuth();
-
   return (
-    <div className="space-y-6 max-w-[600px] text-left" data-testid="field-agent-profile-page">
+    <div className="space-y-6 max-w-[800px]" data-testid="field-agent-profile-page">
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">{t("fieldAgent.profileTitle")}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-text-primary">Mon Profil & Sécurité</h1>
+          <span className="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
+            Mon profil agent
+          </span>
+          <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">
+            Agent de terrain
+          </span>
+        </div>
         <p className="text-xs text-text-secondary mt-1">
-          {t("fieldAgent.profileSubtitle")}
+          Consultez et modifiez vos informations d'agent de terrain et gérez votre mot de passe.
         </p>
       </div>
 
-      <Card className="p-6 space-y-4">
-        <div>
-          <span className="text-xs font-semibold text-text-muted uppercase">
-            {t("fieldAgent.profileFullName")}
-          </span>
-          <p className="text-sm font-bold text-text-primary">{session?.name || "—"}</p>
-        </div>
-        <div>
-          <span className="text-xs font-semibold text-text-muted uppercase">
-            {t("fieldAgent.profileEmail")}
-          </span>
-          <p className="text-sm font-bold text-text-primary">{session?.email || "—"}</p>
-        </div>
-        <div>
-          <span className="text-xs font-semibold text-text-muted uppercase">
-            {t("fieldAgent.profilePhone")}
-          </span>
-          <p className="text-sm font-bold text-text-primary">{session?.phone || "—"}</p>
-        </div>
-        <div>
-          <span className="text-xs font-semibold text-text-muted uppercase">
-            {t("fieldAgent.profileRole")}
-          </span>
-          <p className="text-sm font-bold text-primary">{t("fieldAgent.profileRoleValue")}</p>
-        </div>
-        <div>
-          <span className="text-xs font-semibold text-text-muted uppercase">
-            {t("fieldAgent.profileOrg")}
-          </span>
-          <p className="text-sm text-text-secondary">
-            {session?.orgName || t("fieldAgent.profileOrgDefault")}
-          </p>
-        </div>
-      </Card>
+      <ProfileSecurityComponent />
     </div>
   );
 };
+
+export default FieldAgentProfilePage;

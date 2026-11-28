@@ -15,6 +15,7 @@ import {
   SupervisionAssociationPage,
   SupervisionValidationPage,
   SupervisionDelegationsPage,
+  TrashPage,
 } from "./pages/caregiver";
 import {
   FieldAgentLayout,
@@ -134,6 +135,14 @@ export const routes: RouteObject[] = [
     path: "/soignant/supervision/delegations",
     element: <ProtectedRoute allowedRoles={["caregiver", "super_caregiver"]} requiredPermission="permissions.manage"><CaregiverLayout><SupervisionDelegationsPage /></CaregiverLayout></ProtectedRoute>,
   },
+  {
+    path: "/soignant/supervision/corbeille",
+    element: <ProtectedRoute allowedRoles={["caregiver", "super_caregiver", "admin"]}><CaregiverLayout><TrashPage /></CaregiverLayout></ProtectedRoute>,
+  },
+  {
+    path: "/soignant/supervision/produits",
+    element: <ProtectedRoute allowedRoles={["caregiver", "super_caregiver", "admin"]}><CaregiverLayout><AdminProductsPage /></CaregiverLayout></ProtectedRoute>,
+  },
 
   // Administration (Zéro donnée médicale)
   {
@@ -151,11 +160,11 @@ export const routes: RouteObject[] = [
   },
   {
     path: "/base-aliments",
-    element: <ProtectedRoute allowedRoles={["admin"]}><AdminLayout><AdminFoodsPage /></AdminLayout></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={["admin", "super_caregiver"]}><AdminLayout><AdminFoodsPage /></AdminLayout></ProtectedRoute>,
   },
   {
     path: "/base-aliments/nouveau",
-    element: <ProtectedRoute allowedRoles={["admin"]}><AdminLayout><AdminFoodNewPage /></AdminLayout></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={["admin", "super_caregiver"]}><AdminLayout><AdminFoodNewPage /></AdminLayout></ProtectedRoute>,
   },
   {
     path: "/base-aliments/import",
@@ -163,7 +172,7 @@ export const routes: RouteObject[] = [
   },
   {
     path: "/produits-reference",
-    element: <ProtectedRoute allowedRoles={["admin"]}><AdminLayout><AdminProductsPage /></AdminLayout></ProtectedRoute>,
+    element: <ProtectedRoute allowedRoles={["admin", "super_caregiver"]}><AdminLayout><AdminProductsPage /></AdminLayout></ProtectedRoute>,
   },
   {
     path: "/prix",

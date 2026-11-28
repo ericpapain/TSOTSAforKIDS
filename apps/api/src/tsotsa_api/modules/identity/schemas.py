@@ -83,19 +83,57 @@ class EmailRegisterRequest(BaseModel):
     order_number: Annotated[str | None, Field(max_length=100, default=None)] = None
     structure_name: Annotated[str | None, Field(max_length=200, default=None)] = None
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def clean_email(cls, v: str) -> str:
+        if isinstance(v, str):
+            return v.strip().lower()
+        return v
+
+    @field_validator(
+        "first_name",
+        "last_name",
+        "locality",
+        "speciality",
+        "order_number",
+        "structure_name",
+        mode="before",
+    )
+    @classmethod
+    def clean_strings(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            cleaned = v.strip()
+            return cleaned or None
+        return v
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def clean_phone(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            cleaned = re.sub(r"[\s\-\.\(\)]", "", v.strip())
+            return cleaned or None
+        return v
+
 
 class EmailLoginRequest(BaseModel):
     """User login with email and password."""
 
-    email: EmailStr
+    email: Annotated[str, Field(min_length=3, max_length=255, description="Email address")]
     password: Annotated[
         str,
         Field(
-            min_length=8,
-            max_length=72,
-            description="Password between 8 and 72 characters",
+            min_length=1,
+            max_length=128,
+            description="Password string",
         ),
     ]
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def clean_login_email(cls, v: str) -> str:
+        if isinstance(v, str):
+            return v.strip().lower()
+        return v
 
 
 class EmailVerifyRequest(BaseModel):
@@ -149,6 +187,8 @@ class UserProfileResponse(BaseModel):
     language: str
     preferred_locale: Literal["fr", "en"] = "fr"
     status: str
+    phone: str | None = None
+    email: str | None = None
     roles: list[str] = Field(default_factory=list)
     permissions: list[str] = Field(default_factory=list)
     is_verified_caregiver: bool = False
@@ -159,6 +199,23 @@ class UserProfileUpdateRequest(BaseModel):
 
     preferred_locale: Literal["fr", "en"] | None = None
     display_name: Annotated[str | None, Field(min_length=1, max_length=150)] = None
+
+
+class FullProfileUpdateRequest(BaseModel):
+    """Payload to update personal info."""
+
+    first_name: Annotated[str | None, Field(min_length=1, max_length=100)] = None
+    last_name: Annotated[str | None, Field(min_length=1, max_length=100)] = None
+    phone: Annotated[str | None, Field(min_length=6, max_length=30)] = None
+    locality: Annotated[str | None, Field(max_length=100)] = None
+    preferred_locale: Literal["fr", "en"] | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    """Payload to update password with verification of old password."""
+
+    old_password: Annotated[str, Field(min_length=1, max_length=128)]
+    new_password: Annotated[str, Field(min_length=8, max_length=72)]
 
 
 class TokenResponse(BaseModel):

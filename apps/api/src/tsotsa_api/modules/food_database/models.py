@@ -80,6 +80,16 @@ class Food(Base):
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     is_current: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     root_food_id: Mapped[str | None] = mapped_column(BinaryUUID, nullable=True)
+    energy_kcal: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    portion_weight_grams: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    spoons_equivalent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
+    submitted_by: Mapped[str | None] = mapped_column(
+        BinaryUUID, ForeignKey("users.id"), nullable=True
+    )
+    reviewed_by: Mapped[str | None] = mapped_column(
+        BinaryUUID, ForeignKey("users.id"), nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by: Mapped[str | None] = mapped_column(
         BinaryUUID, ForeignKey("users.id"), nullable=True
     )

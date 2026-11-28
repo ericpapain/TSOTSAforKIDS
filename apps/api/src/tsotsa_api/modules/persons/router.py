@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tsotsa_api.core.database import get_db_session
@@ -13,6 +14,7 @@ from tsotsa_api.modules.identity import (
     is_user_admin,
     require_verified_caregiver,
 )
+from tsotsa_api.modules.persons.models import Person, PersonCare
 from tsotsa_api.modules.persons.schemas import (
     AcceptInvitationRequest,
     CareAttachmentRequest,
@@ -194,3 +196,39 @@ async def get_caregiver_establishment_person(
         is_admin=admin_flag,
         ip=ip,
     )
+
+
+@caregiver_persons_router.get("/patients/my", response_model=list[CaregiverPersonRead])
+async def list_my_assigned_patients(
+    caregiver: Any = Depends(require_verified_caregiver),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[CaregiverPersonRead]:
+    """List patients strictly assigned to this caregiver."""
+    stmt = (
+        select(Person, PersonCare)
+        .join(PersonCare, Person.id == PersonCare.person_id)
+        .where(
+            PersonCare.primary_caregiver_id == caregiver.id,
+            PersonCare.ended_at.is_(None),
+            Person.deleted_at.is_(None),
+        )
+        .order_by(Person.created_at.desc())
+    )
+    res = await db.execute(stmt)
+    items = []
+    for person, care in res.all():
+        items.append(
+            CaregiverPersonRead(
+                id=person.id,
+                pseudonym=person.pseudonym,
+                first_name=person.first_name,
+                birth_date=person.birth_date,
+                sex="M" if person.sex == "M" else "F",
+                region_id=person.region_id,
+                organization_id=care.organization_id,
+                primary_caregiver_id=care.primary_caregiver_id,
+                care_started_at=care.started_at,
+                created_at=person.created_at,
+            )
+        )
+    return items

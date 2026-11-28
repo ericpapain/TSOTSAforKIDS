@@ -1,35 +1,39 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { formatDate, type SupportedLocale } from "@tsotsa/i18n";
 import "../../i18n/setup";
 import { Card, Button } from "../../components";
-import { initialNotifications } from "../../features/caregiver/caregiverData";
-import type { CaregiverNotification } from "../../features/caregiver/types";
-
-function formatShortTimestamp(timestamp: string, locale: SupportedLocale): string {
-  const [datePart, timePart] = timestamp.split(" ");
-  if (!datePart || !timePart) return timestamp;
-  const [dayStr, monthStr] = datePart.split("/");
-  const day = parseInt(dayStr, 10);
-  const month = parseInt(monthStr, 10);
-  const utcDate = new Date(Date.UTC(2026, month - 1, day, 12, 0, 0));
-  const formattedDayMonth = formatDate(utcDate, locale, { day: "2-digit", month: "2-digit" });
-  return `${formattedDayMonth} ${timePart}`;
-}
+import {
+  listInAppNotifications,
+  markAllNotificationsRead,
+  type ApiInAppNotification,
+} from "../../api/notifications";
 
 export function NotificationsPage(): React.JSX.Element {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation("notifications");
-  const { t: tMedical } = useTranslation("medical");
-  const locale: SupportedLocale = i18n.language === "en" ? "en" : "fr";
+  const { t } = useTranslation("notifications");
 
   useEffect(() => {
     document.title = t("caregiverPage.pageTitle");
   }, [t]);
 
-  const [notifications, setNotifications] = useState<CaregiverNotification[]>(initialNotifications);
+  const [notifications, setNotifications] = useState<ApiInAppNotification[]>([]);
   const [activeFilter, setActiveFilter] = useState<"all" | "intake" | "reminder" | "alert">("all");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    void listInAppNotifications().then((data) => {
+      if (isMounted) {
+        setNotifications(data);
+        setIsLoading(false);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const counts = useMemo(() => {
     return {
@@ -45,26 +49,9 @@ export function NotificationsPage(): React.JSX.Element {
     return notifications.filter((n) => n.category === activeFilter);
   }, [notifications, activeFilter]);
 
-  const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
-  };
-
-  const getNotifTitle = (notif: CaregiverNotification): string => {
-    if (notif.id === "notif-1") return tMedical("alerts.missedIntakeEveningTitle");
-    if (notif.id === "notif-2") return tMedical("alerts.weightStagnationTitle");
-    if (notif.id === "notif-3") return t("caregiverPage.items.notif-3.title");
-    if (notif.id === "notif-4") return t("caregiverPage.items.notif-4.title");
-    if (notif.id === "notif-5") return t("caregiverPage.items.notif-5.title");
-    return notif.title;
-  };
-
-  const getNotifMessage = (notif: CaregiverNotification): string => {
-    if (notif.id === "notif-1") return tMedical("alerts.missedIntakeNotifMessage");
-    if (notif.id === "notif-2") return tMedical("alerts.weightStagnationNotifMessage");
-    if (notif.id === "notif-3") return t("caregiverPage.items.notif-3.message");
-    if (notif.id === "notif-4") return t("caregiverPage.items.notif-4.message");
-    if (notif.id === "notif-5") return t("caregiverPage.items.notif-5.message");
-    return notif.message;
+  const markAllAsRead = async () => {
+    await markAllNotificationsRead();
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
   };
 
   return (
@@ -141,48 +128,46 @@ export function NotificationsPage(): React.JSX.Element {
 
       {/* Notifications list */}
       <Card>
-        <div className="flex flex-col divide-y divide-border" data-testid="notifications-list">
-          {filteredNotifications.map((notif) => (
-            <div
-              key={notif.id}
-              data-testid={`notif-item-${notif.id}`}
-              className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-3.5 gap-3"
-            >
-              <div className="flex items-start gap-3">
-                {/* Orange dot for unread */}
-                <div className="pt-1.5">
-                  <span
-                    className={`inline-block w-2.5 h-2.5 rounded-full ${
-                      notif.isRead ? "bg-transparent" : "bg-[#F08A24]"
-                    }`}
-                    data-testid={`unread-dot-${notif.id}`}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-14 text-text">{getNotifTitle(notif)}</span>
-                    <span className="font-mono text-12 text-care bg-care/10 px-2 py-0.5 rounded font-bold">
-                      {`${notif.personName} (${notif.personCode})`}
+        {isLoading ? (
+          <div className="py-8 text-center text-13 text-text-muted">Chargement des notifications...</div>
+        ) : filteredNotifications.length === 0 ? (
+          <div className="py-12 text-center text-13 text-text-muted" data-testid="empty-notifications-notice">
+            Aucune notification récente.
+          </div>
+        ) : (
+          <div className="flex flex-col divide-y divide-border" data-testid="notifications-list">
+            {filteredNotifications.map((notif) => (
+              <div
+                key={notif.id}
+                data-testid={`notif-item-${notif.id}`}
+                className="flex flex-col sm:flex-row items-start sm:items-center justify-between py-3.5 gap-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="pt-1.5">
+                    <span
+                      className={`inline-block w-2.5 h-2.5 rounded-full ${
+                        notif.is_read ? "bg-transparent" : "bg-[#F08A24]"
+                      }`}
+                      data-testid={`unread-dot-${notif.id}`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-14 text-text">{notif.title}</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-care/10 text-care">
+                        {notif.category}
+                      </span>
+                    </div>
+                    <p className="text-13 text-text-muted">{notif.message}</p>
+                    <span className="text-11 text-text-muted">
+                      {new Date(notif.created_at).toLocaleString("fr-FR")}
                     </span>
                   </div>
-                  <p className="text-13 text-text-muted">{getNotifMessage(notif)}</p>
-                  <span className="text-11 text-text-muted">
-                    {formatShortTimestamp(notif.timestamp, locale)}
-                  </span>
                 </div>
               </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                data-testid={`open-file-from-notif-${notif.id}`}
-                onClick={() => navigate(`/soignant/personnes/${notif.personId}`)}
-              >
-                {t("caregiverPage.openRecordBtn")}
-              </Button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

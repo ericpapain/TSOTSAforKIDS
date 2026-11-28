@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import { FaCog, FaBell, FaMoon, FaGlobe, FaCheck } from "react-icons/fa";
 import { AppHeader } from "../../components/AppHeader";
 import { UserNavTabs } from "./UserNavTabs";
 import { LanguageSwitcher } from "../../components/LanguageSwitcher";
+import { ProfileSecurityComponent } from "../../components/ProfileSecurityComponent";
 import { useUserStore } from "../../features/user/useUserStore";
 import { useOptionalAuth } from "../../api/authContext";
 
@@ -199,6 +201,11 @@ export const UserSettingsPage: React.FC = () => {
             </button>
           </div>
         </form>
+
+        <div className="mt-8 pt-8 border-t border-[#D5DEDA]">
+          <h2 className="text-xl font-bold text-[#17302A] mb-4">Profil & Sécurité</h2>
+          <ProfileSecurityComponent />
+        </div>
       </main>
     </div>
   );

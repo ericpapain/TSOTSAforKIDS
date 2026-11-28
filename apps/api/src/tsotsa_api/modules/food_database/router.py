@@ -139,7 +139,7 @@ async def review_import_batch(
 async def create_manual_food(
     payload: ManualFoodCreate,
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
-    admin: Any = Depends(require_role("admin")),
+    admin: Any = Depends(require_role("admin", "super_caregiver")),
     db: AsyncSession = Depends(get_db_session),
 ) -> FoodSummaryRead:
     """Manually enter food item and composition through identical quality controls."""

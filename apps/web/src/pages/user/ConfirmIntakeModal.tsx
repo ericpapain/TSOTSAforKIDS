@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatNumber, normalizeLocale, DEFAULT_LOCALE } from "@tsotsa/i18n";
@@ -10,41 +11,46 @@ export interface ConfirmIntakeModalProps {
   itemName: string;
   defaultUnit?: string;
   onClose: () => void;
-  onViewCaregiverSide?: () => void;
   onReportIncident?: () => void;
   onConfirmIntake?: (details: {
     foodName: string;
     quantity: number;
     unit: string;
     consumption: "all" | "half" | "refused";
+    takenAt: string;
+    isLateEntry: boolean;
   }) => void;
 }
 
 type ConsumptionLevelKey = "all" | "half" | "refused";
-type TimeOptionKey = "0800" | "1230" | "1800" | "now";
-
-const TIME_KEYS: TimeOptionKey[] = ["0800", "1230", "1800", "now"];
 
 export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
   isOpen,
-  personName = "Hamadou",
+  personName = "l'enfant",
   itemName,
   defaultUnit = "sachet",
   onClose,
-  onViewCaregiverSide,
   onReportIncident,
   onConfirmIntake,
 }) => {
   const { t, i18n } = useTranslation("nutrition");
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ?? DEFAULT_LOCALE;
   const [quantity, setQuantity] = useState<number>(1);
-  const [whenKey, setWhenKey] = useState<TimeOptionKey>("1230");
   const [consumption, setConsumption] = useState<ConsumptionLevelKey>("all");
   const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
+
+  const getCurrentTimeString = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+
+  const [intakeTime, setIntakeTime] = useState<string>(getCurrentTimeString);
+  const [isLateEntry, setIsLateEntry] = useState<boolean>(false);
 
   if (!isOpen) return null;
 
   const formattedCount = formatNumber(quantity, locale);
+  const spoonsCount = Math.round(quantity * (defaultUnit === "portion" ? 100 : 92) / 15);
   const unitLabel =
     defaultUnit === "portion"
       ? t("confirmIntakeModal.units.portion", {
@@ -59,6 +65,8 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
     setIsConfirmed(false);
     setQuantity(1);
     setConsumption("all");
+    setIntakeTime(getCurrentTimeString());
+    setIsLateEntry(false);
     onClose();
   };
 
@@ -68,9 +76,6 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
       : consumption === "half"
         ? t("confirmIntakeModal.summaryHalf", { person: personName })
         : t("confirmIntakeModal.summaryRefused", { person: personName });
-
-  const whenLabel = t(`confirmIntakeModal.timeOptions.${whenKey}`);
-  const shortTime = whenLabel.includes("·") ? whenLabel.split("·")[1].trim() : whenLabel;
 
   const consumptionLevels: { key: ConsumptionLevelKey; testId: string; label: string }[] = [
     { key: "all", testId: "Tout", label: t("confirmIntakeModal.consumption.all") },
@@ -87,12 +92,12 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
       onClick={handleResetAndClose}
     >
       <div
-        className="w-full max-w-[420px] rounded-[12px] bg-white shadow-2xl overflow-hidden font-sans"
+        className="w-full max-w-[440px] rounded-[12px] bg-white shadow-2xl overflow-hidden font-sans max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {!isConfirmed ? (
           <>
-            <div className="h-[60px] bg-[#0F7B5F] px-5 flex items-center justify-between text-white">
+            <div className="h-[60px] bg-[#0F7B5F] px-5 flex items-center justify-between text-white sticky top-0 z-10">
               <h2 className="text-[20px] font-bold">{t("confirmIntakeModal.title")}</h2>
               <button
                 type="button"
@@ -106,68 +111,90 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="h-[58px] rounded-[9px] border border-[#D5DEDA] bg-white px-4 flex items-center gap-3.5">
-                <FaChild size={26} className="text-[#0F7B5F] shrink-0" />
-                <span className="text-[18px] font-bold text-[#17302A]">
+              <div className="h-[54px] rounded-[9px] border border-[#D5DEDA] bg-white px-4 flex items-center gap-3.5">
+                <FaChild size={24} className="text-[#0F7B5F] shrink-0" />
+                <span className="text-[17px] font-bold text-[#17302A]">
                   {t("confirmIntakeModal.forPerson", { person: personName })}
                 </span>
               </div>
 
-              <div className="h-[58px] rounded-[9px] border border-[#D5DEDA] bg-white px-4 flex items-center gap-3.5">
-                <FaAppleAlt size={24} className="text-[#0F7B5F] shrink-0" />
-                <span className="text-[18px] font-bold text-[#17302A]">{itemName}</span>
+              <div className="h-[54px] rounded-[9px] border border-[#D5DEDA] bg-white px-4 flex items-center gap-3.5">
+                <FaAppleAlt size={22} className="text-[#0F7B5F] shrink-0" />
+                <span className="text-[17px] font-bold text-[#17302A]">{itemName}</span>
               </div>
 
               <div>
-                <label className="block text-[15px] font-bold text-[#5B6B66] mb-1.5">
+                <label className="block text-[14px] font-bold text-[#5B6B66] mb-1.5">
                   {t("confirmIntakeModal.quantityLabel")}
                 </label>
-                <div className="h-[54px] rounded-[9px] border border-[#D5DEDA] bg-white px-2.5 flex items-center justify-between">
+                <div className="h-[52px] rounded-[9px] border border-[#D5DEDA] bg-white px-2.5 flex items-center justify-between">
                   <button
                     type="button"
                     data-testid="qty-minus-btn"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-[42px] h-[42px] rounded-[10px] bg-[#E7F4EE] text-[#0F7B5F] text-[22px] font-bold flex items-center justify-center hover:bg-[#d4ebe0] cursor-pointer"
+                    className="w-[40px] h-[40px] rounded-[10px] bg-[#E7F4EE] text-[#0F7B5F] text-[20px] font-bold flex items-center justify-center hover:bg-[#d4ebe0] cursor-pointer"
                   >
                     {"−"}
                   </button>
-                  <span data-testid="qty-display" className="text-[20px] font-bold text-[#17302A]">
+                  <span data-testid="qty-display" className="text-[18px] font-bold text-[#17302A]">
                     {unitLabel}
                   </span>
                   <button
                     type="button"
                     data-testid="qty-plus-btn"
                     onClick={() => setQuantity((q) => q + 1)}
-                    className="w-[42px] h-[42px] rounded-[10px] bg-[#E7F4EE] text-[#0F7B5F] text-[22px] font-bold flex items-center justify-center hover:bg-[#d4ebe0] cursor-pointer"
+                    className="w-[40px] h-[40px] rounded-[10px] bg-[#E7F4EE] text-[#0F7B5F] text-[20px] font-bold flex items-center justify-center hover:bg-[#d4ebe0] cursor-pointer"
                   >
                     {"+"}
                   </button>
                 </div>
+                {spoonsCount > 0 && (
+                  <p className="mt-1 text-xs text-[#0F7B5F] font-semibold flex items-center gap-1">
+                    <span>🥄</span>
+                    <span>
+                      Équivalence pratique : ~{spoonsCount} cuillères à soupe (1 c.à.s = 15 g / 15 ml)
+                    </span>
+                  </p>
+                )}
               </div>
 
               <div>
                 <label
-                  htmlFor="intake-when-select"
-                  className="block text-[15px] font-bold text-[#5B6B66] mb-1.5"
+                  htmlFor="intake-time-input"
+                  className="block text-[14px] font-bold text-[#5B6B66] mb-1.5"
                 >
-                  {t("confirmIntakeModal.whenLabel")}
+                  Heure de la prise
                 </label>
-                <select
-                  id="intake-when-select"
-                  value={whenKey}
-                  onChange={(e) => setWhenKey(e.target.value as TimeOptionKey)}
-                  className="h-[48px] w-full rounded-[9px] border border-[#D5DEDA] bg-white px-3.5 text-[17px] text-[#17302A] font-medium"
-                >
-                  {TIME_KEYS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {t(`confirmIntakeModal.timeOptions.${opt}`)}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex gap-2 items-center">
+                  <input
+                    id="intake-time-input"
+                    type="time"
+                    data-testid="intake-time-input"
+                    value={intakeTime}
+                    onChange={(e) => setIntakeTime(e.target.value)}
+                    className="h-[46px] flex-1 rounded-[9px] border border-[#D5DEDA] bg-white px-3.5 text-[16px] text-[#17302A] font-medium"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIntakeTime(getCurrentTimeString())}
+                    className="h-[46px] px-3 rounded-[9px] bg-[#F1F3F2] hover:bg-[#E5ECE9] text-xs font-bold text-[#17302A]"
+                  >
+                    Maintenant
+                  </button>
+                </div>
+                <label className="mt-2 flex items-center gap-2 cursor-pointer text-xs text-[#5B6B66]">
+                  <input
+                    type="checkbox"
+                    checked={isLateEntry}
+                    onChange={(e) => setIsLateEntry(e.target.checked)}
+                    className="rounded text-[#0F7B5F] focus:ring-[#0F7B5F]"
+                  />
+                  <span>Confirmation tardive (prise effectuée plus tôt)</span>
+                </label>
               </div>
 
               <div>
-                <span className="block text-[15px] font-bold text-[#5B6B66] mb-1.5">
+                <span className="block text-[14px] font-bold text-[#5B6B66] mb-1.5">
                   {t("confirmIntakeModal.ateLabel", { person: personName })}
                 </span>
                 <div className="grid grid-cols-3 gap-2">
@@ -179,7 +206,7 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
                         type="button"
                         data-testid={`consumption-${item.testId}`}
                         onClick={() => setConsumption(item.key)}
-                        className={`h-[46px] rounded-[7px] border text-[16px] transition-colors cursor-pointer ${
+                        className={`h-[44px] rounded-[7px] border text-[15px] transition-colors cursor-pointer ${
                           active
                             ? "bg-[#0F7B5F] border-[#0F7B5F] text-white font-bold"
                             : "bg-white border-[#D5DEDA] text-[#17302A] font-normal hover:bg-[#F7F9F8]"
@@ -202,9 +229,11 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
                     quantity,
                     unit: defaultUnit,
                     consumption,
+                    takenAt: intakeTime,
+                    isLateEntry,
                   });
                 }}
-                className="w-full h-[56px] rounded-[11px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[20px] font-bold transition-colors cursor-pointer mt-2"
+                className="w-full h-[52px] rounded-[11px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[18px] font-bold transition-colors cursor-pointer mt-2"
               >
                 {t("confirmIntakeModal.submitBtn")}
               </button>
@@ -214,9 +243,8 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
                   type="button"
                   data-testid="report-meal-incident-btn"
                   onClick={onReportIncident}
-                  className="w-full py-2.5 px-3 rounded-[9px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer mt-1"
+                  className="w-full py-2 px-3 rounded-[9px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[12px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer mt-1"
                 >
-                  {/* eslint-disable-next-line i18next/no-literal-string */}
                   <span aria-hidden="true">⚠️</span>
                   <span>{t("confirmIntakeModal.reportIncident", "Signaler un problème de santé pendant ce repas")}</span>
                 </button>
@@ -225,47 +253,33 @@ export const ConfirmIntakeModal: React.FC<ConfirmIntakeModalProps> = ({
           </>
         ) : (
           <div className="p-6 text-center space-y-4" data-testid="intake-recorded-view">
-            <div className="mx-auto w-[110px] h-[110px] rounded-full bg-[#0F7B5F] flex items-center justify-center text-white shadow-md">
-              <FaCheck size={54} />
+            <div className="mx-auto w-[90px] h-[90px] rounded-full bg-[#0F7B5F] flex items-center justify-center text-white shadow-md">
+              <FaCheck size={44} />
             </div>
 
-            <h2 className="text-[26px] font-bold text-[#17302A]">
+            <h2 className="text-[24px] font-bold text-[#17302A]">
               {t("confirmIntakeModal.recordedTitle")}
             </h2>
 
-            <p className="text-[17px] text-[#5B6B66]">
-              {`${itemName} · ${unitLabel} · ${shortTime}`}
+            <p className="text-[16px] text-[#5B6B66]">
+              {`${itemName} · ${unitLabel} · ${intakeTime}`}
               <br />
               {consumptionSummary}
             </p>
 
-            <div className="rounded-[9px] bg-[#E7F4EE] p-3.5 text-[15px] font-bold text-[#0F7B5F]">
+            <div className="rounded-[9px] bg-[#E7F4EE] p-3 text-[14px] font-bold text-[#0F7B5F]">
               {t("confirmIntakeModal.caregiverNotified", { person: personName })}
             </div>
 
-            <div className="space-y-2.5 pt-2">
+            <div className="space-y-2 pt-2">
               <button
                 type="button"
                 data-testid="return-to-person-btn"
                 onClick={handleResetAndClose}
-                className="w-full h-[52px] rounded-[11px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[18px] font-bold transition-colors cursor-pointer"
+                className="w-full h-[48px] rounded-[11px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[16px] font-bold transition-colors cursor-pointer"
               >
                 {t("confirmIntakeModal.returnToPerson", { person: personName })}
               </button>
-
-              {onViewCaregiverSide && (
-                <button
-                  type="button"
-                  data-testid="view-caregiver-side-btn"
-                  onClick={() => {
-                    handleResetAndClose();
-                    onViewCaregiverSide();
-                  }}
-                  className="w-full h-[48px] rounded-[11px] bg-[#1F5FA8] hover:bg-[#184b85] text-white text-[17px] font-bold transition-colors cursor-pointer"
-                >
-                  {t("confirmIntakeModal.viewCaregiverSide")}
-                </button>
-              )}
             </div>
           </div>
         )}

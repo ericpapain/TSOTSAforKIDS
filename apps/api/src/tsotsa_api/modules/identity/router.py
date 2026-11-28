@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request, status
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tsotsa_api.core.database import get_db_session
+from tsotsa_api.core.security import hash_password, verify_password
 from tsotsa_api.modules.identity.dependencies import get_current_user
-from tsotsa_api.modules.identity.models import User
+from tsotsa_api.modules.identity.models import User, UserIdentity
 from tsotsa_api.modules.identity.permissions_repo import PermissionsRepository
 from tsotsa_api.modules.identity.repository import IdentityRepository
 from tsotsa_api.modules.identity.schemas import (
+    ChangePasswordRequest,
     EmailLoginRequest,
     EmailRegisterRequest,
     EmailVerifyRequest,
+    FullProfileUpdateRequest,
     GoogleLoginRequest,
     LogoutRequest,
     MessageResponse,
@@ -235,6 +241,17 @@ async def _build_user_profile_response(user: User, db: AsyncSession) -> UserProf
     is_verified_caregiver = profile.verification_status == "approved" if profile else False
     pref_loc = user.preferred_locale if user.preferred_locale in ("fr", "en") else "fr"
 
+    email: str | None = None
+    phone: str | None = None
+    for ident in getattr(user, "identities", []):
+        if ident.email and not email:
+            email = ident.email
+        if ident.phone_e164 and not phone:
+            phone = ident.phone_e164
+
+    if not phone and profile and profile.phone:
+        phone = profile.phone
+
     return UserProfileResponse(
         id=user.id,
         display_name=user.display_name,
@@ -244,6 +261,8 @@ async def _build_user_profile_response(user: User, db: AsyncSession) -> UserProf
         language=pref_loc,
         preferred_locale=pref_loc,  # type: ignore[arg-type]
         status=user.status,
+        email=email,
+        phone=phone,
         roles=roles,
         permissions=sorted(list(perms)),
         is_verified_caregiver=is_verified_caregiver,
@@ -295,3 +314,103 @@ async def patch_me(
         display_name=payload.display_name,
     )
     return await _build_user_profile_response(updated_user or user, db)
+
+
+@router.put(
+    "/me/profile",
+    response_model=UserProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Mise à jour complète des informations personnelles",
+)
+@profile_router.put(
+    "/me/profile",
+    response_model=UserProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Mise à jour complète des informations personnelles",
+)
+async def update_full_profile(
+    payload: FullProfileUpdateRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserProfileResponse:
+    """Update first_name, last_name, phone, locality and preferred_locale."""
+    repo = IdentityRepository(db)
+    if payload.first_name is not None:
+        user.first_name = payload.first_name.strip()
+    if payload.last_name is not None:
+        user.last_name = payload.last_name.strip()
+    if payload.first_name or payload.last_name:
+        parts = [p for p in [user.first_name, user.last_name] if p]
+        if parts:
+            user.display_name = " ".join(parts)
+    if payload.locality is not None:
+        user.locality = payload.locality.strip()
+    if payload.preferred_locale is not None:
+        user.preferred_locale = payload.preferred_locale
+        user.language = payload.preferred_locale
+    user.updated_at = datetime.now(UTC)
+
+    if payload.phone is not None:
+        clean_phone = payload.phone.strip()
+        stmt_ident = select(UserIdentity).where(UserIdentity.user_id == user.id)
+        res = await db.execute(stmt_ident)
+        idents = res.scalars().all()
+        if idents:
+            idents[0].phone_e164 = clean_phone
+            idents[0].updated_at = datetime.now(UTC)
+        cg = await repo.get_caregiver_profile(user.id)
+        if cg:
+            cg.phone = clean_phone
+            cg.updated_at = datetime.now(UTC)
+
+    await db.commit()
+    await db.refresh(user)
+    return await _build_user_profile_response(user, db)
+
+
+@router.post(
+    "/me/change-password",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Changement de mot de passe",
+)
+@profile_router.post(
+    "/me/change-password",
+    response_model=MessageResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Changement de mot de passe",
+)
+async def change_password(
+    payload: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session),
+) -> MessageResponse:
+    """Verify old password and update to new bcrypt hashed password."""
+    stmt_ident = select(UserIdentity).where(
+        UserIdentity.user_id == user.id,
+        UserIdentity.password_hash.isnot(None),
+    )
+    res = await db.execute(stmt_ident)
+    identity = res.scalar_one_or_none()
+    if not identity:
+        stmt_ident2 = select(UserIdentity).where(UserIdentity.user_id == user.id)
+        res2 = await db.execute(stmt_ident2)
+        identity = res2.scalar_one_or_none()
+
+    if not identity or not identity.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Aucun mot de passe n'est configuré pour ce compte.",
+        )
+
+    if not verify_password(payload.old_password, identity.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ancien mot de passe incorrect.",
+        )
+
+    identity.password_hash = hash_password(payload.new_password)
+    identity.updated_at = datetime.now(UTC)
+    await db.commit()
+
+    return MessageResponse(message="Mot de passe modifié avec succès.")

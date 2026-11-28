@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String
+from sqlalchemy import DateTime, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.mysql import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import JSON as GenericJSON
@@ -23,10 +23,16 @@ class Product(Base):
 
     id: Mapped[str] = mapped_column(BinaryUUID, primary_key=True, default=generate_uuid7)
     type: Mapped[str] = mapped_column(String(30), index=True, nullable=False)  # reference, custom
+    category_type: Mapped[str] = mapped_column(
+        String(30), default="reference", nullable=False
+    )  # reference (Cat. 1) or local_equivalent (Cat. 2)
     name: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
     name_en: Mapped[str | None] = mapped_column(String(200), nullable=True)
     base: Mapped[str] = mapped_column(String(20), default="100g", nullable=False)  # 100g, 100ml
     usage: Mapped[str | None] = mapped_column(String(30), nullable=True)  # hospital, home
+    energy_kcal: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    package_weight_grams: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    spoons_equivalent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     owner_user_id: Mapped[str | None] = mapped_column(
         BinaryUUID, ForeignKey("users.id"), index=True, nullable=True
     )
@@ -61,6 +67,48 @@ class Product(Base):
     essential_nutrients: Mapped[list[ProductEssentialNutrient]] = relationship(
         "ProductEssentialNutrient", cascade="all, delete-orphan", back_populates="product"
     )
+    associations: Mapped[list[ProductFoodAssociation]] = relationship(
+        "ProductFoodAssociation", cascade="all, delete-orphan", back_populates="product"
+    )
+
+
+class ProductFoodAssociation(Base):
+    """Many-to-many persistent association between therapeutic products and local foods."""
+
+    __tablename__ = "product_food_associations"
+    __table_args__ = (
+        UniqueConstraint("product_id", "food_id", name="uq_product_food_association"),
+    )
+
+    id: Mapped[str] = mapped_column(BinaryUUID, primary_key=True, default=generate_uuid7)
+    product_id: Mapped[str] = mapped_column(
+        BinaryUUID, ForeignKey("products.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    food_id: Mapped[str] = mapped_column(
+        BinaryUUID, ForeignKey("foods.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    portion_grams: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2), default=Decimal("100.00"), nullable=False
+    )
+    spoons_equivalent: Mapped[Decimal] = mapped_column(
+        Numeric(6, 2), default=Decimal("6.67"), nullable=False
+    )
+    energy_kcal: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    notes: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_by: Mapped[str | None] = mapped_column(
+        BinaryUUID, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    product: Mapped[Product] = relationship("Product", back_populates="associations")
 
 
 class ProductNutrientValue(Base):

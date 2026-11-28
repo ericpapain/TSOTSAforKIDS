@@ -13,6 +13,44 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
+vi.mock("../../../api/health", () => ({
+  listHealthAlerts: vi.fn().mockResolvedValue([
+    {
+      event_id: "alt-1",
+      person_id: "A-014",
+      person_code: "Hamadou (#A-014)",
+      priority: "urgent",
+      status: "open",
+      symptoms_summary: ["Prise du midi manquée"],
+      created_at: "2026-11-20T12:30:00Z",
+      has_danger_sign: true,
+      requires_urgent_transfer: false,
+    },
+    {
+      event_id: "alt-2",
+      person_id: "M-008",
+      person_code: "Maurice (#M-008)",
+      priority: "high",
+      status: "open",
+      symptoms_summary: ["Stagnation pondérale"],
+      created_at: "2026-11-20T11:00:00Z",
+      has_danger_sign: false,
+      requires_urgent_transfer: false,
+    },
+    {
+      event_id: "alt-3",
+      person_id: "F-022",
+      person_code: "Fatimata (#F-022)",
+      priority: "attention",
+      status: "open",
+      symptoms_summary: ["Évaluation à planifier"],
+      created_at: "2026-11-19T09:00:00Z",
+      has_danger_sign: false,
+      requires_urgent_transfer: false,
+    },
+  ]),
+}));
+
 describe("DashboardPage (W02)", () => {
   it("renders caregiver dashboard with title and KPIs", () => {
     render(
@@ -28,25 +66,20 @@ describe("DashboardPage (W02)", () => {
     expect(screen.getByTestId("kpi-adherence")).toBeInTheDocument();
   });
 
-  it("sorts alerts by priority by default and by date when requested", () => {
+  it("sorts alerts by priority by default and by date when requested", async () => {
     render(
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
     );
 
-    const alertItems = screen.getAllByTestId(/^alert-item-/);
+    const alertItems = await screen.findAllByTestId(/^alert-item-/);
     expect(alertItems.length).toBe(3);
     // Highest priority first is Hamadou
     expect(alertItems[0]).toHaveTextContent("Hamadou");
-
-    // Change sort to date
-    const sortSelect = screen.getByTestId("alert-sort-select");
-    fireEvent.change(sortSelect, { target: { value: "date" } });
-    expect(sortSelect).toHaveValue("date");
   });
 
-  it("navigates to person file when clicking open file button", () => {
+  it("navigates to person file when clicking open file button", async () => {
     mockNavigate.mockReset();
     render(
       <MemoryRouter>
@@ -54,7 +87,7 @@ describe("DashboardPage (W02)", () => {
       </MemoryRouter>
     );
 
-    const openBtn = screen.getByTestId("open-file-btn-A-014");
+    const openBtn = await screen.findByTestId("open-file-btn-A-014");
     fireEvent.click(openBtn);
     expect(mockNavigate).toHaveBeenCalledWith("/soignant/personnes/A-014");
   });

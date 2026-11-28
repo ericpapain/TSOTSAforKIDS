@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "TSOTSA4Kids API",
+    "title": "TSOTSA for Kids API",
     "description": "Infant nutrition platform backend API",
     "version": "0.1.0"
   },
@@ -546,6 +546,100 @@
         ]
       }
     },
+    "/v1/auth/me/profile": {
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Mise \u00e0 jour compl\u00e8te des informations personnelles",
+        "description": "Update first_name, last_name, phone, locality and preferred_locale.",
+        "operationId": "update_full_profile_v1_auth_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FullProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/me/change-password": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Changement de mot de passe",
+        "description": "Verify old password and update to new bcrypt hashed password.",
+        "operationId": "change_password_v1_auth_me_change_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": [
@@ -618,6 +712,100 @@
         ]
       }
     },
+    "/v1/me/profile": {
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Mise \u00e0 jour compl\u00e8te des informations personnelles",
+        "description": "Update first_name, last_name, phone, locality and preferred_locale.",
+        "operationId": "update_full_profile_v1_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FullProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/change-password": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Changement de mot de passe",
+        "description": "Verify old password and update to new bcrypt hashed password.",
+        "operationId": "change_password_v1_me_change_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/staff/pending": {
       "get": {
         "tags": [
@@ -637,6 +825,70 @@
                   },
                   "type": "array",
                   "title": "Response List Pending Staff V1 Staff Pending Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/staff/doctors": {
+      "get": {
+        "tags": [
+          "Staff Management"
+        ],
+        "summary": "Lister les praticiens actifs pour nomination et association",
+        "description": "Retrieve active caregivers and doctors.",
+        "operationId": "list_doctors_v1_staff_doctors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Doctors V1 Staff Doctors Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/staff/field-agents": {
+      "get": {
+        "tags": [
+          "Staff Management"
+        ],
+        "summary": "Lister les agents de terrain actifs pour d\u00e9l\u00e9gation de droits",
+        "description": "Retrieve active field agents and their permissions.",
+        "operationId": "list_field_agents_v1_staff_field_agents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Field Agents V1 Staff Field Agents Get"
                 }
               }
             }
@@ -801,6 +1053,53 @@
             }
           }
         }
+      }
+    },
+    "/v1/staff/promote-super-caregiver": {
+      "post": {
+        "tags": [
+          "Staff Management"
+        ],
+        "summary": "Nommer un autre Super Soignant",
+        "description": "Promote another caregiver to Super Caregiver coordinator.",
+        "operationId": "promote_super_caregiver_v1_staff_promote_super_caregiver_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromoteSuperCaregiverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/permissions": {
@@ -1780,6 +2079,174 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProductDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{product_id}/associations": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "List Product Associations",
+        "description": "Retrieve all local foods associated with a reference therapeutic product.",
+        "operationId": "list_product_associations_v1_products__product_id__associations_get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductAssociationItemRead"
+                  },
+                  "title": "Response List Product Associations V1 Products  Product Id  Associations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Create Product Association",
+        "description": "Associate a local food to a reference product.",
+        "operationId": "create_product_association_v1_products__product_id__associations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssociationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Create Product Association V1 Products  Product Id  Associations Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{product_id}/associations/{food_id}": {
+      "delete": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Delete Product Association",
+        "description": "Remove association between reference product and local food.",
+        "operationId": "delete_product_association_v1_products__product_id__associations__food_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "food_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Food Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Delete Product Association V1 Products  Product Id  Associations  Food Id  Delete"
                 }
               }
             }
@@ -3716,6 +4183,225 @@
         }
       }
     },
+    "/v1/field-agent/enroll-family": {
+      "post": {
+        "tags": [
+          "Field Agent Operations"
+        ],
+        "summary": "Enroll Family From Field",
+        "description": "Enroll a family with parent account and children dossiers.",
+        "operationId": "enroll_family_from_field_v1_field_agent_enroll_family_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyEnrollmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Enroll Family From Field V1 Field Agent Enroll Family Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/field-agent/families": {
+      "get": {
+        "tags": [
+          "Field Agent Operations"
+        ],
+        "summary": "List Enrolled Families",
+        "description": "List all children enrolled or monitored by this field agent.",
+        "operationId": "list_enrolled_families_v1_field_agent_families_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnrolledChildRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Enrolled Families V1 Field Agent Families Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/field-agent/children/{person_id}": {
+      "put": {
+        "tags": [
+          "Field Agent Operations"
+        ],
+        "summary": "Update Child By Agent",
+        "description": "Update child demographic information.",
+        "operationId": "update_child_by_agent_v1_field_agent_children__person_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChildUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrolledChildRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Field Agent Operations"
+        ],
+        "summary": "Delete Child By Agent",
+        "description": "Delete / archive an enrolled child.",
+        "operationId": "delete_child_by_agent_v1_field_agent_children__person_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Delete Child By Agent V1 Field Agent Children  Person Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/field-agent/families-tree": {
+      "get": {
+        "tags": [
+          "Field Agent Operations"
+        ],
+        "summary": "List Enrolled Families Tree",
+        "description": "Retrieve enrolled families grouped hierarchically with their children.",
+        "operationId": "list_enrolled_families_tree_v1_field_agent_families_tree_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FamilyTreeNode"
+                  },
+                  "type": "array",
+                  "title": "Response List Enrolled Families Tree V1 Field Agent Families Tree Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/caregiver/organizations/{org_id}/persons": {
       "get": {
         "tags": [
@@ -3825,6 +4511,37 @@
         }
       }
     },
+    "/v1/caregiver/patients/my": {
+      "get": {
+        "tags": [
+          "Caregiver - Followed Persons"
+        ],
+        "summary": "List My Assigned Patients",
+        "description": "List patients strictly assigned to this caregiver.",
+        "operationId": "list_my_assigned_patients_v1_caregiver_patients_my_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaregiverPersonRead"
+                  },
+                  "type": "array",
+                  "title": "Response List My Assigned Patients V1 Caregiver Patients My Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/patients/pending": {
       "get": {
         "tags": [
@@ -3844,6 +4561,38 @@
                   },
                   "type": "array",
                   "title": "Response List Pending Patients V1 Patients Pending Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/patients/all": {
+      "get": {
+        "tags": [
+          "Patient Validation"
+        ],
+        "summary": "Lister tous les patients du r\u00e9seau",
+        "description": "Retrieve all followed patients across the network.",
+        "operationId": "list_all_patients_v1_patients_all_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List All Patients V1 Patients All Get"
                 }
               }
             }
@@ -3959,6 +4708,261 @@
                     "type": "string"
                   },
                   "title": "Response Assign Patient Caregiver V1 Patients  Person Id  Assign Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/patients/{person_id}/validate-and-assign": {
+      "post": {
+        "tags": [
+          "Patient Validation"
+        ],
+        "summary": "Validate And Assign Patient",
+        "description": "Validate or refuse a patient and assign doctor / field agent.",
+        "operationId": "validate_and_assign_patient_v1_patients__person_id__validate_and_assign_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientValidateAndAssignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingPatientRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/patients/{person_id}": {
+      "delete": {
+        "tags": [
+          "Patient Validation"
+        ],
+        "summary": "Delete Patient By Staff",
+        "description": "Delete / archive a patient with reason (requires patients.validate).",
+        "operationId": "delete_patient_by_staff_v1_patients__person_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Delete Patient By Staff V1 Patients  Person Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trash/items": {
+      "get": {
+        "tags": [
+          "Trash Operations"
+        ],
+        "summary": "List Trash Items",
+        "description": "List all soft-deleted parents and children in trash.",
+        "operationId": "list_trash_items_v1_trash_items_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrashedParentFamilyItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Trash Items V1 Trash Items Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/trash/parents/{user_id}": {
+      "delete": {
+        "tags": [
+          "Trash Operations"
+        ],
+        "summary": "Move Parent To Trash",
+        "description": "Move a parent account and associated children to trash.",
+        "operationId": "move_parent_to_trash_v1_trash_parents__user_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Move Parent To Trash V1 Trash Parents  User Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trash/parents/{user_id}/restore": {
+      "post": {
+        "tags": [
+          "Trash Operations"
+        ],
+        "summary": "Restore Parent From Trash",
+        "description": "Restore a soft-deleted parent and their children from trash.",
+        "operationId": "restore_parent_from_trash_v1_trash_parents__user_id__restore_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Restore Parent From Trash V1 Trash Parents  User Id  Restore Post"
                 }
               }
             }
@@ -8968,6 +9972,133 @@
         "title": "CaregiverPersonRead",
         "description": "Representation of a followed person seen by medical caregiver."
       },
+      "ChangePasswordRequest": {
+        "properties": {
+          "old_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Old Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordRequest",
+        "description": "Payload to update password with verification of old password."
+      },
+      "ChildEnrollmentItem": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "First Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "M",
+              "F"
+            ],
+            "title": "Sex"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60.0,
+                "minimum": 0.3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 160.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "muac_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 350.0,
+                "minimum": 40.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muac Mm"
+          },
+          "edema": {
+            "type": "boolean",
+            "title": "Edema",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "birth_date",
+          "sex"
+        ],
+        "title": "ChildEnrollmentItem"
+      },
+      "ChildUpdateRequest": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "First Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "M",
+              "F"
+            ],
+            "title": "Sex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "birth_date",
+          "sex"
+        ],
+        "title": "ChildUpdateRequest"
+      },
       "ClinicalAssessmentCreate": {
         "properties": {
           "clinical_notes": {
@@ -9278,6 +10409,55 @@
         ],
         "title": "ConsentTextRead",
         "description": "Representation of a legal consent text version."
+      },
+      "CreateAssociationRequest": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "title": "Food Id"
+          },
+          "portion_grams": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Portion Grams",
+            "default": 100.0
+          },
+          "spoons_equivalent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Spoons Equivalent",
+            "default": 6.67
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id"
+        ],
+        "title": "CreateAssociationRequest"
       },
       "CustomProductCreate": {
         "properties": {
@@ -9640,15 +10820,17 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email",
-            "title": "Email"
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Email",
+            "description": "Email address"
           },
           "password": {
             "type": "string",
-            "maxLength": 72,
-            "minLength": 8,
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Password",
-            "description": "Password between 8 and 72 characters"
+            "description": "Password string"
           }
         },
         "type": "object",
@@ -9824,6 +11006,95 @@
         ],
         "title": "EmailVerifyRequest",
         "description": "Verify email address with one-time token."
+      },
+      "EnrolledChildRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "pseudonym": {
+            "type": "string",
+            "title": "Pseudonym"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "sex": {
+            "type": "string",
+            "title": "Sex"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "parent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Name"
+          },
+          "parent_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Email"
+          },
+          "parent_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Phone"
+          },
+          "assigned_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Doctor Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pseudonym",
+          "first_name",
+          "birth_date",
+          "sex",
+          "status",
+          "created_at"
+        ],
+        "title": "EnrolledChildRead"
       },
       "EquivalenceResponse": {
         "properties": {
@@ -10246,6 +11517,161 @@
         "title": "EvaluationScoreRead",
         "description": "Z-score detail for an individual indicator."
       },
+      "FamilyEnrollmentRequest": {
+        "properties": {
+          "parent_first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Parent First Name"
+          },
+          "parent_last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Parent Last Name"
+          },
+          "parent_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Email"
+          },
+          "parent_phone": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 6,
+            "title": "Parent Phone"
+          },
+          "parent_password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "Parent Password",
+            "default": "Tsotsa2026!Famille"
+          },
+          "region_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Id"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/ChildEnrollmentItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Children"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parent_first_name",
+          "parent_last_name",
+          "parent_phone",
+          "children"
+        ],
+        "title": "FamilyEnrollmentRequest"
+      },
+      "FamilyTreeNode": {
+        "properties": {
+          "parent_id": {
+            "type": "string",
+            "title": "Parent Id"
+          },
+          "parent_name": {
+            "type": "string",
+            "title": "Parent Name"
+          },
+          "parent_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Phone"
+          },
+          "parent_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Email"
+          },
+          "region_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Name"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/TreeChildItem"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "parent_id",
+          "parent_name",
+          "created_at"
+        ],
+        "title": "FamilyTreeNode"
+      },
       "FoodDetailRead": {
         "properties": {
           "id": {
@@ -10597,6 +12023,79 @@
         ],
         "title": "FoodSummaryRead",
         "description": "Concise representation of a food for catalog search."
+      },
+      "FullProfileUpdateRequest": {
+        "properties": {
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "preferred_locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fr",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Locale"
+          }
+        },
+        "type": "object",
+        "title": "FullProfileUpdateRequest",
+        "description": "Payload to update personal info."
       },
       "GoogleLoginRequest": {
         "properties": {
@@ -13895,6 +15394,85 @@
         "title": "PatientAssignRequest",
         "description": "Payload to assign a patient to a healthcare caregiver in an organization."
       },
+      "PatientDeleteRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "PatientDeleteRequest",
+        "description": "Payload to delete or archive a patient record with a reason."
+      },
+      "PatientValidateAndAssignRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "validated",
+              "refused"
+            ],
+            "title": "Decision"
+          },
+          "doctor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Id"
+          },
+          "field_agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Agent Id"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "PatientValidateAndAssignRequest",
+        "description": "Payload to validate a patient and simultaneously assign attending doctor and field agent."
+      },
       "PatientValidationRequest": {
         "properties": {
           "decision": {
@@ -13990,6 +15568,50 @@
               }
             ],
             "title": "Refusal Reason"
+          },
+          "registered_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered By Name"
+          },
+          "registered_by_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered By Role"
+          },
+          "assigned_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Doctor Name"
+          },
+          "assigned_field_agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Field Agent Name"
           }
         },
         "type": "object",
@@ -14353,6 +15975,33 @@
             ],
             "title": "Is Primary"
           },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "pending"
+          },
+          "doctor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Id"
+          },
+          "doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Name"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -14674,6 +16323,66 @@
         ],
         "title": "PriceRecordRead",
         "description": "Full detail of a recorded price entry."
+      },
+      "ProductAssociationItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "food_id": {
+            "type": "string",
+            "title": "Food Id"
+          },
+          "food_name": {
+            "type": "string",
+            "title": "Food Name"
+          },
+          "portion_grams": {
+            "type": "number",
+            "title": "Portion Grams"
+          },
+          "spoons_equivalent": {
+            "type": "number",
+            "title": "Spoons Equivalent"
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "product_id",
+          "food_id",
+          "food_name",
+          "portion_grams",
+          "spoons_equivalent"
+        ],
+        "title": "ProductAssociationItemRead"
       },
       "ProductDetailRead": {
         "properties": {
@@ -15021,6 +16730,19 @@
         ],
         "title": "ProductSummaryRead",
         "description": "Summary representation of a reference or custom product."
+      },
+      "PromoteSuperCaregiverRequest": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "title": "Caregiver Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caregiver_id"
+        ],
+        "title": "PromoteSuperCaregiverRequest"
       },
       "ReferenceProductCreate": {
         "properties": {
@@ -15679,6 +17401,199 @@
         "title": "TokenResponse",
         "description": "Standard authentication token response."
       },
+      "TrashedChildItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "pseudonym": {
+            "type": "string",
+            "title": "Pseudonym"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "title": "Birth Date"
+          },
+          "sex": {
+            "type": "string",
+            "title": "Sex"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pseudonym",
+          "first_name",
+          "birth_date",
+          "sex",
+          "status"
+        ],
+        "title": "TrashedChildItem"
+      },
+      "TrashedParentFamilyItem": {
+        "properties": {
+          "parent_id": {
+            "type": "string",
+            "title": "Parent Id"
+          },
+          "parent_name": {
+            "type": "string",
+            "title": "Parent Name"
+          },
+          "parent_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Email"
+          },
+          "parent_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Phone"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted At"
+          },
+          "deleted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted By Name"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/TrashedChildItem"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "parent_id",
+          "parent_name"
+        ],
+        "title": "TrashedParentFamilyItem"
+      },
+      "TreeChildItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "pseudonym": {
+            "type": "string",
+            "title": "Pseudonym"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "sex": {
+            "type": "string",
+            "title": "Sex"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "assigned_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Doctor Name"
+          },
+          "is_deletion_locked": {
+            "type": "boolean",
+            "title": "Is Deletion Locked",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pseudonym",
+          "first_name",
+          "birth_date",
+          "sex",
+          "status",
+          "created_at"
+        ],
+        "title": "TreeChildItem"
+      },
       "UserProfileResponse": {
         "properties": {
           "id": {
@@ -15738,6 +17653,28 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
           },
           "roles": {
             "items": {

@@ -1,8 +1,10 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "../../i18n/setup";
 import { Card, Button, Toggle, Notice } from "../../components";
+import { ProfileSecurityComponent } from "../../components/ProfileSecurityComponent";
 import { initialPersonSettings } from "../../features/caregiver/caregiverData";
 import type { PersonNotificationSettings } from "../../features/caregiver/types";
 
@@ -215,6 +217,12 @@ export function NotificationSettingsPage(): React.JSX.Element {
           ))}
         </div>
       </Card>
+
+      {/* Profil et sécurité */}
+      <div className="pt-4 border-t border-border">
+        <h2 className="text-xl font-bold text-text-primary mb-4">Profil & Sécurité</h2>
+        <ProfileSecurityComponent />
+      </div>
     </div>
   );
 }
