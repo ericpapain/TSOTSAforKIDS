@@ -7,6 +7,8 @@ import { Button, DataTable, type DataTableColumn } from "../../components";
 import { parseFrenchDate } from "../../features/caregiver/evaluationCalculator";
 import type { FollowedPerson } from "../../features/caregiver/types";
 import { useCaregiverStore } from "../../features/caregiver/useCaregiverStore";
+import { useOptionalAuth, hasPermission } from "../../api/authContext";
+import { listMyAssignedPatients } from "../../api/persons";
 import { ReassignDoctorModal } from "./ReassignDoctorModal";
 import { NewAdmissionModal } from "./NewAdmissionModal";
 import { SuperCaregiverBar } from "./SuperCaregiverBar";
@@ -17,16 +19,16 @@ export function FollowedPersonsPage(): React.JSX.Element {
   const { t: tMedical } = useTranslation("medical");
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ?? DEFAULT_LOCALE;
   const navigate = useNavigate();
+  const auth = useOptionalAuth();
+  const session = auth?.session ?? null;
 
-  const {
-    persons,
-    doctors,
-    isSuperCaregiver,
-    setSuperCaregiver,
-    reassignPatient,
-    addPatient,
-  } = useCaregiverStore();
+  const { persons, doctors, reassignPatient, addPatient, isSuperCaregiver: storeIsSuper } = useCaregiverStore();
 
+  const isSuperCaregiver =
+    session ? (session.role === "super_caregiver" || hasPermission(session, "patients.assign")) : storeIsSuper;
+
+  const [realPatients, setRealPatients] = useState<FollowedPerson[]>([]);
+  const [, setIsLoadingPatients] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedPersonForReassign, setSelectedPersonForReassign] = useState<FollowedPerson | null>(null);
@@ -37,15 +39,56 @@ export function FollowedPersonsPage(): React.JSX.Element {
     document.title = t("persons.pageTitle");
   }, [t]);
 
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAssigned = async () => {
+      setIsLoadingPatients(true);
+      try {
+        const data = await listMyAssignedPatients();
+        if (isMounted) {
+          const mapped: FollowedPerson[] = data.map((p) => {
+            const birthYear = p.birth_date ? new Date(p.birth_date).getFullYear() : 2024;
+            const approxMonths = Math.max(1, (2026 - birthYear) * 12);
+            return {
+              id: p.id,
+              code: p.pseudonym,
+              name: p.first_name,
+              age: `${approxMonths} mois`,
+              gender: (p.sex === "M" ? "M" : "F") as "M" | "F",
+              region: "Centre",
+              facility: "Centre de référence",
+              status: "MAM",
+              statusColor: "#B7791F",
+              lastEvaluation: p.care_started_at ? p.care_started_at.substring(0, 10) : "2026-11-20",
+              pb: 120,
+              zScore: -1.5,
+              assignedDoctorId: p.primary_caregiver_id ?? undefined,
+            };
+          });
+          setRealPatients(mapped);
+        }
+      } catch {
+        // fallback
+      } finally {
+        if (isMounted) setIsLoadingPatients(false);
+      }
+    };
+    void fetchAssigned();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const filteredData = useMemo(() => {
-    return persons.filter((p) => {
+    const source = realPatients.length > 0 ? realPatients : persons;
+    return source.filter((p) => {
       const matchesSearch =
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.code.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === "all" || p.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-  }, [persons, searchTerm, statusFilter]);
+  }, [realPatients, persons, searchTerm, statusFilter]);
 
   const formatAge = (rawAge: string): string => {
     const match = /^(\d+)/.exec(rawAge);
@@ -78,7 +121,8 @@ export function FollowedPersonsPage(): React.JSX.Element {
     const success = reassignPatient(personId, toDoctorId, reason);
     if (success) {
       const targetDoc = doctors.find((d) => d.id === toDoctorId);
-      const targetPerson = persons.find((p) => p.id === personId);
+      const source = realPatients.length > 0 ? realPatients : persons;
+      const targetPerson = source.find((p) => p.id === personId);
       setSuccessToast(
         t("persons.reassignModal.successToast", {
           code: targetPerson?.code || personId,
@@ -226,7 +270,7 @@ export function FollowedPersonsPage(): React.JSX.Element {
 
       <SuperCaregiverBar
         isSuperCaregiver={isSuperCaregiver}
-        onToggle={() => setSuperCaregiver(!isSuperCaregiver)}
+        availableDoctors={doctors}
       />
 
       {successToast && (

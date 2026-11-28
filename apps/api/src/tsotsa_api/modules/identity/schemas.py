@@ -187,6 +187,8 @@ class UserProfileResponse(BaseModel):
     language: str
     preferred_locale: Literal["fr", "en"] = "fr"
     status: str
+    phone: str | None = None
+    email: str | None = None
     roles: list[str] = Field(default_factory=list)
     permissions: list[str] = Field(default_factory=list)
     is_verified_caregiver: bool = False
@@ -197,6 +199,23 @@ class UserProfileUpdateRequest(BaseModel):
 
     preferred_locale: Literal["fr", "en"] | None = None
     display_name: Annotated[str | None, Field(min_length=1, max_length=150)] = None
+
+
+class FullProfileUpdateRequest(BaseModel):
+    """Payload to update personal info."""
+
+    first_name: Annotated[str | None, Field(min_length=1, max_length=100)] = None
+    last_name: Annotated[str | None, Field(min_length=1, max_length=100)] = None
+    phone: Annotated[str | None, Field(min_length=6, max_length=30)] = None
+    locality: Annotated[str | None, Field(max_length=100)] = None
+    preferred_locale: Literal["fr", "en"] | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    """Payload to update password with verification of old password."""
+
+    old_password: Annotated[str, Field(min_length=1, max_length=128)]
+    new_password: Annotated[str, Field(min_length=8, max_length=72)]
 
 
 class TokenResponse(BaseModel):

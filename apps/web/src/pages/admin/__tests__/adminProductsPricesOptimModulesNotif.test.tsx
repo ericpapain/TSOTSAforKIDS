@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { AdminProductsPage } from "../AdminProductsPage";
 import { AdminPricesPage } from "../AdminPricesPage";
@@ -8,13 +8,52 @@ import { AdminModulesPage } from "../AdminModulesPage";
 import { AdminNotificationsPage } from "../AdminNotificationsPage";
 import { adminStore } from "../../../features/admin/adminStore";
 
+vi.mock("../../../api/products", async () => {
+  const actual = await vi.importActual<Record<string, unknown>>("../../../api/products");
+  return {
+    ...actual,
+    listProducts: vi.fn().mockResolvedValue([
+      {
+        id: "prod-f75",
+        name: "F-75",
+        description: "Lait thérapeutique F-75",
+        category: "therapeutic_milk",
+        package_weight: 100,
+        package_unit: "g",
+        total_energy_kcal: 75,
+        energy_source: "OMS F-75",
+        serving_spoons: 6.67,
+        status: "active",
+        nutrients: [],
+        equivalent_foods: [],
+      },
+      {
+        id: "prod-plumpy",
+        name: "Plumpy'Nut",
+        description: "Aliment thérapeutique prêt à l'emploi (ATPE)",
+        category: "rutf",
+        package_weight: 92,
+        package_unit: "g",
+        total_energy_kcal: 500,
+        energy_source: "UNICEF",
+        serving_spoons: 6.13,
+        status: "active",
+        nutrients: [],
+        equivalent_foods: [],
+      },
+    ]),
+    listNutrients: vi.fn().mockResolvedValue([]),
+    listFoods: vi.fn().mockResolvedValue([]),
+  };
+});
+
 describe("Admin Products, Prices, Optim, Modules, and Notif Pages", () => {
   beforeEach(() => {
     adminStore.reset();
   });
 
   describe("AdminProductsPage (W16)", () => {
-    it("affiche les produits de référence et le lien utilisateur", () => {
+    it("affiche les produits de référence et le lien utilisateur", async () => {
       render(
         <BrowserRouter>
           <AdminProductsPage />
@@ -22,9 +61,11 @@ describe("Admin Products, Prices, Optim, Modules, and Notif Pages", () => {
       );
 
       expect(screen.getByText("Produits de référence")).toBeInTheDocument();
-      expect(screen.getByText("F-75")).toBeInTheDocument();
-      expect(screen.getByText("Plumpy'Nut")).toBeInTheDocument();
       expect(screen.getByTestId("link-user-view")).toHaveTextContent("Voir côté utilisateur ›");
+      await waitFor(() => {
+        expect(screen.getByText("F-75")).toBeInTheDocument();
+        expect(screen.getByText("Plumpy'Nut")).toBeInTheDocument();
+      });
     });
   });
 

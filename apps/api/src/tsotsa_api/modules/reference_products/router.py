@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Any
+from decimal import Decimal
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tsotsa_api.core.database import get_db_session
 from tsotsa_api.i18n import resolve_request_locale
-from tsotsa_api.modules.identity import get_optional_user, is_user_admin, require_role
+from tsotsa_api.modules.food_database.models import Food
+from tsotsa_api.modules.identity import get_current_user, get_optional_user, is_user_admin, require_role
+from tsotsa_api.modules.reference_products.models import ProductFoodAssociation
 from tsotsa_api.modules.reference_products.schemas import (
     ProductDetailRead,
     ProductSummaryRead,
@@ -115,3 +120,124 @@ async def update_reference_product_status(
     result = await service.update_reference_product_status(product_id, admin.id, payload.status)
     await db.commit()
     return result
+
+
+class ProductAssociationItemRead(BaseModel):
+    id: str
+    product_id: str
+    food_id: str
+    food_name: str
+    portion_grams: float
+    spoons_equivalent: float
+    energy_kcal: float | None = None
+    notes: str | None = None
+
+
+class CreateAssociationRequest(BaseModel):
+    food_id: str
+    portion_grams: float = Field(default=100.0, ge=1.0, le=2000.0)
+    spoons_equivalent: float = Field(default=6.67, ge=0.1, le=100.0)
+    energy_kcal: float | None = None
+    notes: str | None = None
+
+
+@public_router.get("/{product_id}/associations", response_model=list[ProductAssociationItemRead])
+async def list_product_associations(
+    product_id: str,
+    db: AsyncSession = Depends(get_db_session),
+) -> list[ProductAssociationItemRead]:
+    """Retrieve all local foods associated with a reference therapeutic product."""
+    stmt = (
+        select(ProductFoodAssociation, Food)
+        .join(Food, ProductFoodAssociation.food_id == Food.id)
+        .where(ProductFoodAssociation.product_id == product_id)
+        .order_by(ProductFoodAssociation.created_at.asc())
+    )
+    res = await db.execute(stmt)
+    items = []
+    for assoc, food in res.all():
+        items.append(
+            ProductAssociationItemRead(
+                id=assoc.id,
+                product_id=assoc.product_id,
+                food_id=assoc.food_id,
+                food_name=food.name,
+                portion_grams=float(assoc.portion_grams),
+                spoons_equivalent=float(assoc.spoons_equivalent),
+                energy_kcal=float(assoc.energy_kcal) if assoc.energy_kcal is not None else None,
+                notes=assoc.notes,
+            )
+        )
+    return items
+
+
+@public_router.post("/{product_id}/associations", status_code=status.HTTP_201_CREATED)
+async def create_product_association(
+    product_id: str,
+    payload: CreateAssociationRequest,
+    current_user: Any = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, str]:
+    """Associate a local food to a reference product."""
+    is_authorized = False
+    for r in getattr(current_user, "roles", []):
+        if r.name in ("admin", "super_caregiver"):
+            is_authorized = True
+            break
+    if not is_authorized:
+        from tsotsa_api.modules.identity.permissions_service import PermissionsService
+        perms = PermissionsService(db)
+        eff = await perms.get_effective_permissions(current_user.id)
+        if "products.associate" in eff or "products.reference.manage" in eff:
+            is_authorized = True
+
+    if not is_authorized:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Droit d'association de produits requis.",
+        )
+
+    check_stmt = select(ProductFoodAssociation).where(
+        ProductFoodAssociation.product_id == product_id,
+        ProductFoodAssociation.food_id == payload.food_id,
+    )
+    existing = (await db.execute(check_stmt)).scalar_one_or_none()
+    if existing:
+        existing.portion_grams = Decimal(str(payload.portion_grams))
+        existing.spoons_equivalent = Decimal(str(payload.spoons_equivalent))
+        if payload.energy_kcal is not None:
+            existing.energy_kcal = Decimal(str(payload.energy_kcal))
+        existing.notes = payload.notes
+    else:
+        new_assoc = ProductFoodAssociation(
+            product_id=product_id,
+            food_id=payload.food_id,
+            portion_grams=Decimal(str(payload.portion_grams)),
+            spoons_equivalent=Decimal(str(payload.spoons_equivalent)),
+            energy_kcal=Decimal(str(payload.energy_kcal)) if payload.energy_kcal is not None else None,
+            notes=payload.notes,
+            created_by=current_user.id,
+        )
+        db.add(new_assoc)
+
+    await db.commit()
+    return {"status": "associated"}
+
+
+@public_router.delete("/{product_id}/associations/{food_id}", status_code=status.HTTP_200_OK)
+async def delete_product_association(
+    product_id: str,
+    food_id: str,
+    current_user: Any = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, str]:
+    """Remove association between reference product and local food."""
+    check_stmt = select(ProductFoodAssociation).where(
+        ProductFoodAssociation.product_id == product_id,
+        ProductFoodAssociation.food_id == food_id,
+    )
+    existing = (await db.execute(check_stmt)).scalar_one_or_none()
+    if existing:
+        await db.delete(existing)
+        await db.commit()
+    return {"status": "deleted"}

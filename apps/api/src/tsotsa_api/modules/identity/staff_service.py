@@ -274,5 +274,57 @@ class StaffService:
                 "canReadAll": "patients.read_all" in u_perms,
                 "canAssign": "patients.assign" in u_perms,
                 "canValidateStaff": "staff.validate" in u_perms,
+                "canManageTrash": "trash.manage" in u_perms,
+            })
+        return results
+
+    async def list_field_agents(self, actor: User) -> list[dict]:
+        """List active field agents with their current delegated permissions."""
+        perms = await self.permissions.get_effective_permissions(actor.id)
+        if not ({"permissions.manage", "staff.validate"} & perms):
+            raise ForbiddenError("Droit de supervision requis.")
+
+        stmt = (
+            select(User)
+            .options(
+                selectinload(User.user_roles).selectinload(UserRole.role),
+                selectinload(User.field_agent_profile),
+                selectinload(User.identities),
+            )
+            .where(User.status == "active", User.deleted_at.is_(None))
+            .order_by(User.first_name, User.last_name)
+        )
+        res = await self.session.execute(stmt)
+        users = list(res.scalars().all())
+
+        agents = [
+            u for u in users
+            if any(ur.role and ur.role.code == "field_agent" for ur in u.user_roles)
+        ]
+
+        results = []
+        for u in agents:
+            u_perms = await self.permissions.get_effective_permissions(u.id)
+            user_email = ""
+            if u.identities:
+                for ident in u.identities:
+                    if ident.email:
+                        user_email = ident.email
+                        break
+            region = (
+                u.field_agent_profile.structure_name
+                if u.field_agent_profile and u.field_agent_profile.structure_name
+                else "Centre"
+            )
+
+            results.append({
+                "id": u.id,
+                "name": u.display_name or f"{u.first_name} {u.last_name}".strip(),
+                "email": user_email,
+                "locality": u.locality or "Yaoundé",
+                "region": region,
+                "canCreateLocalProducts": "products.local.create" in u_perms,
+                "canManageTrash": "trash.manage" in u_perms,
+                "canDeleteAssigned": "children.delete_assigned" in u_perms,
             })
         return results

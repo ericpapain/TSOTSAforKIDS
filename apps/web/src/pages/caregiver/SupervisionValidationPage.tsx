@@ -86,9 +86,9 @@ export const SupervisionValidationPage: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="supervision-validation-page">
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">Supervision & Validations</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Validation des inscriptions & dossiers</h1>
         <p className="text-xs text-text-secondary mt-1">
-          Gouvernance globale : validation des enfants, familles, agents de terrain et praticiens.
+          Gouvernance globale : validation des enfants, familles, agents de terrain et praticiens soignants.
         </p>
       </div>
 
@@ -137,6 +137,7 @@ export const SupervisionValidationPage: React.FC = () => {
           patients={pendingPatients}
           isLoading={isLoadingPatients}
           onRefresh={fetchPatients}
+          doctors={doctors}
         />
       )}
 

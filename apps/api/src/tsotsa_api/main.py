@@ -72,6 +72,7 @@ from tsotsa_api.modules.persons import (
     family_router,
     field_agent_router,
     patient_validation_router,
+    trash_router,
 )
 from tsotsa_api.modules.pricing import admin_pricing_router, pricing_router
 from tsotsa_api.modules.reference_products import (
@@ -116,6 +117,7 @@ def _build_v1_router() -> APIRouter:
     v1_router.include_router(field_agent_router)
     v1_router.include_router(caregiver_persons_router)
     v1_router.include_router(patient_validation_router)
+    v1_router.include_router(trash_router)
     v1_router.include_router(consents_router)
     v1_router.include_router(admin_consents_router)
     v1_router.include_router(person_consents_router)

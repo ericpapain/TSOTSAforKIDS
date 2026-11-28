@@ -1,9 +1,55 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { IntakePlanPage } from "../IntakePlanPage";
 import { NotificationsPage } from "../NotificationsPage";
 import { NotificationSettingsPage } from "../NotificationSettingsPage";
+
+vi.mock("../../../api/notifications", () => ({
+  listInAppNotifications: vi.fn().mockResolvedValue([
+    {
+      id: "notif-1",
+      category: "alert",
+      title: "Prise du soir non confirmée",
+      message: "Alerte prise",
+      is_read: false,
+      created_at: "2026-11-20T12:00:00Z",
+    },
+    {
+      id: "notif-2",
+      category: "alert",
+      title: "Stagnation pondérale",
+      message: "Alerte poids",
+      is_read: false,
+      created_at: "2026-11-20T12:00:00Z",
+    },
+    {
+      id: "notif-3",
+      category: "intake",
+      title: "Prise validée",
+      message: "Intake message",
+      is_read: false,
+      created_at: "2026-11-20T12:00:00Z",
+    },
+    {
+      id: "notif-4",
+      category: "reminder",
+      title: "Rappel consultation",
+      message: "Reminder message",
+      is_read: false,
+      created_at: "2026-11-20T12:00:00Z",
+    },
+    {
+      id: "notif-5",
+      category: "reminder",
+      title: "Rappel pesée",
+      message: "Reminder pesée",
+      is_read: false,
+      created_at: "2026-11-20T12:00:00Z",
+    },
+  ]),
+  markAllNotificationsRead: vi.fn().mockResolvedValue(undefined),
+}));
 
 describe("IntakePlanPage (W07)", () => {
   it("renders 5 daily intakes and toggles reminder switches", () => {
@@ -55,7 +101,7 @@ describe("IntakePlanPage (W07)", () => {
 });
 
 describe("NotificationsPage (W08)", () => {
-  it("renders notifications list and filters by category", () => {
+  it("renders notifications list and filters by category", async () => {
     render(
       <MemoryRouter>
         <NotificationsPage />
@@ -63,7 +109,7 @@ describe("NotificationsPage (W08)", () => {
     );
 
     expect(screen.getByText("Notifications soignant")).toBeInTheDocument();
-    const notifs = screen.getAllByTestId(/^notif-item-/);
+    const notifs = await screen.findAllByTestId(/^notif-item-/);
     expect(notifs.length).toBe(5);
 
     // Filter by alerts
@@ -73,20 +119,23 @@ describe("NotificationsPage (W08)", () => {
     expect(filteredNotifs.length).toBe(2);
   });
 
-  it("marks all notifications as read when clicking the action button", () => {
+  it("marks all notifications as read when clicking the action button", async () => {
     render(
       <MemoryRouter>
         <NotificationsPage />
       </MemoryRouter>
     );
 
+    await screen.findAllByTestId(/^notif-item-/);
     const markBtn = screen.getByTestId("mark-all-read-btn");
     fireEvent.click(markBtn);
 
-    const unreadDots = screen.getAllByTestId(/^unread-dot-/);
-    for (const dot of unreadDots) {
-      expect(dot).toHaveClass("bg-transparent");
-    }
+    await waitFor(() => {
+      const unreadDots = screen.getAllByTestId(/^unread-dot-/);
+      for (const dot of unreadDots) {
+        expect(dot).toHaveClass("bg-transparent");
+      }
+    });
   });
 });
 

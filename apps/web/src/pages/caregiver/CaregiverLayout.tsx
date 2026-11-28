@@ -19,6 +19,8 @@ export function CaregiverLayout({ children }: { children: React.ReactNode }): Re
   const canAssign = hasPermission(session, "patients.assign");
   const canValidateStaff = hasPermission(session, "staff.validate");
   const canManagePerms = hasPermission(session, "permissions.manage");
+  const isSuperCaregiver = session?.role === "super_caregiver" || session?.role === "admin";
+  const canManageTrash = isSuperCaregiver || hasPermission(session, "trash.manage");
 
   const localizedNavItems: NavItem[] = [
     { label: t("nav.dashboard"), path: "/soignant", iconName: "dashboard" },
@@ -43,7 +45,7 @@ export function CaregiverLayout({ children }: { children: React.ReactNode }): Re
 
   if (canValidateStaff) {
     localizedNavItems.push({
-      label: "Supervision & Validations",
+      label: "Validation dossiers & staff",
       path: "/soignant/supervision/validation",
       iconName: "verify",
     });
@@ -54,6 +56,22 @@ export function CaregiverLayout({ children }: { children: React.ReactNode }): Re
       label: "Gestion des droits",
       path: "/soignant/supervision/delegations",
       iconName: "roles",
+    });
+  }
+
+  if (canManageTrash) {
+    localizedNavItems.push({
+      label: "Corbeille",
+      path: "/soignant/supervision/corbeille",
+      iconName: "trash",
+    });
+  }
+
+  if (isSuperCaregiver || hasPermission(session, "products.reference.manage")) {
+    localizedNavItems.push({
+      label: "Produits & Équivalents",
+      path: "/soignant/supervision/produits",
+      iconName: "records",
     });
   }
 

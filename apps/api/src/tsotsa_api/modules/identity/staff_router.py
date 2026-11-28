@@ -70,6 +70,20 @@ async def list_doctors(
     return await service.list_doctors(actor)
 
 
+@staff_router.get(
+    "/field-agents",
+    status_code=status.HTTP_200_OK,
+    summary="Lister les agents de terrain actifs pour délégation de droits",
+)
+async def list_field_agents(
+    actor: User = Depends(require_permission("staff.validate")),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict]:
+    """Retrieve active field agents and their permissions."""
+    service = StaffService(db)
+    return await service.list_field_agents(actor)
+
+
 @staff_router.post(
     "/{user_id}/validate",
     response_model=MessageResponse,

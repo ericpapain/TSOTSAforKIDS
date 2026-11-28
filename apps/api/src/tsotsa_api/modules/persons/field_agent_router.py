@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +18,14 @@ from tsotsa_api.modules.consents.service import ConsentsService
 from tsotsa_api.modules.identity.dependencies import get_current_user, require_role
 from tsotsa_api.modules.identity.models import User
 from tsotsa_api.modules.identity.repository import IdentityRepository
+from tsotsa_api.modules.persons.field_agent_schemas import (
+    ChildEnrollmentItem,
+    ChildUpdateRequest,
+    EnrolledChildRead,
+    FamilyEnrollmentRequest,
+    FamilyTreeNode,
+    TreeChildItem,
+)
 from tsotsa_api.modules.persons.models import (
     Person,
     PersonCare,
@@ -28,47 +36,7 @@ from tsotsa_api.modules.persons.repository import PersonsRepository
 field_agent_router = APIRouter(prefix="/field-agent", tags=["Field Agent Operations"])
 
 
-class ChildEnrollmentItem(BaseModel):
-    first_name: str = Field(..., min_length=2, max_length=120)
-    birth_date: date
-    sex: Literal["M", "F"]
-    weight_kg: float | None = Field(default=None, ge=0.3, le=60.0)
-    height_cm: float | None = Field(default=None, ge=20.0, le=160.0)
-    muac_mm: int | None = Field(default=None, ge=40, le=350)
-    edema: bool = False
 
-
-class FamilyEnrollmentRequest(BaseModel):
-    parent_first_name: str = Field(..., min_length=2, max_length=100)
-    parent_last_name: str = Field(..., min_length=2, max_length=100)
-    parent_email: EmailStr | None = None
-    parent_phone: str = Field(..., min_length=6, max_length=30)
-    parent_password: str = Field(default="Tsotsa2026!Famille", min_length=8, max_length=72)
-    region_id: str | None = None
-    locality: str | None = None
-    children: list[ChildEnrollmentItem] = Field(..., min_length=1)
-
-
-class ChildUpdateRequest(BaseModel):
-    first_name: str = Field(..., min_length=2, max_length=120)
-    birth_date: date
-    sex: Literal["M", "F"]
-
-
-class EnrolledChildRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: str
-    pseudonym: str
-    first_name: str
-    birth_date: date
-    sex: str
-    status: str
-    created_at: datetime
-    parent_name: str | None = None
-    parent_email: str | None = None
-    parent_phone: str | None = None
-    assigned_doctor_name: str | None = None
 
 
 @field_agent_router.post(
@@ -96,11 +64,23 @@ async def enroll_family_from_field(
     resolved_region = await ident_repo.resolve_region_id(payload.region_id)
     parent_user = None
 
-    # Check if parent identity already exists
+    # Check if parent identity already exists by email or phone
     if clean_email:
         existing_ident = await ident_repo.get_identity_by_email(clean_email)
         if existing_ident:
             parent_user = await ident_repo.get_user_by_id(existing_ident.user_id)
+
+    if not parent_user and clean_phone:
+        from tsotsa_api.modules.identity.models import UserIdentity
+        phone_stmt = (
+            select(UserIdentity)
+            .where(UserIdentity.phone_e164 == clean_phone)
+            .limit(1)
+        )
+        phone_res = await session.execute(phone_stmt)
+        phone_ident = phone_res.scalar_one_or_none()
+        if phone_ident:
+            parent_user = await ident_repo.get_user_by_id(phone_ident.user_id)
 
     if not parent_user:
         parent_user = await ident_repo.create_user(
@@ -321,9 +301,128 @@ async def delete_child_by_agent(
             detail="Enfant introuvable ou déjà supprimé.",
         )
 
+    # Protection: check if child is actively assigned to an attending physician
+    care_stmt = select(PersonCare).where(
+        PersonCare.person_id == person_id,
+        PersonCare.ended_at.is_(None),
+        PersonCare.primary_caregiver_id.isnot(None),
+    )
+    care_res = await session.execute(care_stmt)
+    active_care = care_res.scalar_one_or_none()
+    if active_care:
+        from tsotsa_api.modules.identity.permissions_service import PermissionsService
+        perms = PermissionsService(session)
+        has_delete_perm = await perms.has_permission(current_user.id, "children.delete_assigned")
+        if not has_delete_perm:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cet enfant est suivi par un médecin traitant. La suppression est verrouillée.",
+            )
+
     now = datetime.now(UTC)
     child.deleted_at = now
     child.deleted_by = current_user.id
     child.status = "archived"
     await session.commit()
     return {"status": "deleted", "person_id": person_id}
+
+
+
+
+
+@field_agent_router.get(
+    "/families-tree",
+    response_model=list[FamilyTreeNode],
+    dependencies=[Depends(require_role("field_agent"))],
+)
+async def list_enrolled_families_tree(
+    current_user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> list[FamilyTreeNode]:
+    """Retrieve enrolled families grouped hierarchically with their children."""
+    stmt = (
+        select(Person)
+        .where(
+            (Person.created_by == current_user.id)
+            | (Person.assigned_field_agent_id == current_user.id)
+        )
+        .where(Person.deleted_at.is_(None))
+        .order_by(Person.created_at.desc())
+    )
+    res = await session.execute(stmt)
+    persons = list(res.scalars().all())
+    if not persons:
+        return []
+
+    person_ids = [p.id for p in persons]
+
+    # Resolve doctors
+    care_stmt = (
+        select(PersonCare, User)
+        .join(User, PersonCare.primary_caregiver_id == User.id)
+        .where(PersonCare.person_id.in_(person_ids), PersonCare.ended_at.is_(None))
+    )
+    care_res = await session.execute(care_stmt)
+    doc_map: dict[str, str] = {}
+    for care, doc in care_res.all():
+        doc_map[care.person_id] = (
+            doc.display_name or f"Dr. {doc.first_name} {doc.last_name}".strip()
+        )
+
+    # Resolve parent links
+    link_stmt = (
+        select(PersonLink, User)
+        .join(User, PersonLink.user_id == User.id)
+        .where(PersonLink.person_id.in_(person_ids), PersonLink.deleted_at.is_(None))
+    )
+    link_res = await session.execute(link_stmt)
+    parent_child_map: dict[str, list[Person]] = {}
+    parents_dict: dict[str, User] = {}
+    child_parent_ids: set[str] = set()
+
+    for link, parent in link_res.all():
+        parents_dict[parent.id] = parent
+        parent_child_map.setdefault(parent.id, []).append(
+            next(p for p in persons if p.id == link.person_id)
+        )
+        child_parent_ids.add(link.person_id)
+
+    # Resolve regions
+    from tsotsa_api.modules.food_database.models import Region
+    reg_res = await session.execute(select(Region))
+    reg_names = {r.id: r.name for r in reg_res.scalars().all()}
+
+    tree: list[FamilyTreeNode] = []
+    for parent_id, parent in parents_dict.items():
+        ch_list = parent_child_map.get(parent_id, [])
+        ch_items: list[TreeChildItem] = []
+        for c in ch_list:
+            doc_name = doc_map.get(c.id)
+            ch_items.append(
+                TreeChildItem(
+                    id=c.id,
+                    pseudonym=c.pseudonym,
+                    first_name=c.first_name,
+                    birth_date=c.birth_date,
+                    sex=c.sex,
+                    status=c.status,
+                    created_at=c.created_at,
+                    assigned_doctor_name=doc_name,
+                    is_deletion_locked=bool(doc_name),
+                )
+            )
+
+        tree.append(
+            FamilyTreeNode(
+                parent_id=parent.id,
+                parent_name=parent.display_name or f"{parent.first_name} {parent.last_name}".strip(),
+                parent_phone=getattr(parent, "phone", None),
+                parent_email=getattr(parent, "email", None),
+                region_name=reg_names.get(parent.preferred_region_id, "Littoral"),
+                locality=parent.locality,
+                created_at=parent.created_at,
+                children=ch_items,
+            )
+        )
+
+    return tree

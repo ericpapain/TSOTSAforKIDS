@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../api/authContext";
 import { getWebApiClient } from "../../api/client";
+import { userStore } from "../../features/user/userStore";
 import { Button } from "../../components/Button";
 import { Notice } from "../../components/Notice";
 import type { UserRole, UserSession } from "../../types";
@@ -167,6 +168,7 @@ export const AuthLoginForm: React.FC<AuthLoginFormProps> = ({ role, onPendingDet
       name: data.user.display_name || `${data.user.first_name || ""} ${data.user.last_name || ""}`.trim() || undefined,
     };
 
+    userStore.clear();
     setSession(newSession, data.access_token, data.refresh_token);
     redirectAfterLogin(primaryRole);
   };

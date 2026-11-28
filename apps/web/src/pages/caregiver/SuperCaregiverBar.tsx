@@ -1,28 +1,30 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOptionalAuth, hasPermission } from "../../api/authContext";
+import { useCaregiverStore } from "../../features/caregiver/useCaregiverStore";
 
 export interface SuperCaregiverBarProps {
   isSuperCaregiver?: boolean;
-  onToggle?: () => void;
   availableDoctors?: { id: string; name: string }[];
 }
 
 export const SuperCaregiverBar: React.FC<SuperCaregiverBarProps> = ({
   isSuperCaregiver: propIsSuper,
-  onToggle,
   availableDoctors = [],
 }) => {
   const { t } = useTranslation("caregiver");
   const auth = useOptionalAuth();
   const session = auth?.session ?? null;
   const viewAsCaregiver = auth?.viewAsCaregiver;
+  const { isSuperCaregiver: storeIsSuper, setSuperCaregiver } = useCaregiverStore();
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
 
   const isSuper =
     propIsSuper !== undefined
       ? propIsSuper
-      : session?.role === "super_caregiver" || hasPermission(session, "caregivers.view_as");
+      : session
+      ? session.role === "super_caregiver" || hasPermission(session, "caregivers.view_as")
+      : storeIsSuper;
 
   const handleSelectDoctor = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const docId = e.target.value;
@@ -58,7 +60,7 @@ export const SuperCaregiverBar: React.FC<SuperCaregiverBarProps> = ({
           {isSuper
             ? t(
                 "persons.superDoctorNotice",
-                "En tant que Super Soignant, vous pouvez réattribuer les dossiers patients entre confrères."
+                "En tant que Super Soignant, vous supervisez l'ensemble du réseau pédiatrique."
               )
             : t(
                 "persons.standardDoctorNotice",
@@ -88,23 +90,12 @@ export const SuperCaregiverBar: React.FC<SuperCaregiverBarProps> = ({
             </select>
           </div>
         )}
-
-        {onToggle && (
-          <button
-            type="button"
-            data-testid="toggle-super-caregiver-btn"
-            onClick={onToggle}
-            className={`px-3 py-1.5 rounded-md text-[12px] font-bold border transition-colors ${
-              isSuper
-                ? "bg-white text-[#1B4D7E] border-[#1B4D7E]/30 hover:bg-[#F0F6FC]"
-                : "bg-primary text-white border-primary hover:bg-primary-hover"
-            }`}
-          >
-            {isSuper
-              ? t("persons.switchToStandard", "Désactiver mode Super Soignant")
-              : t("persons.switchToSuper", "Activer mode Super Soignant")}
-          </button>
-        )}
+        <button
+          type="button"
+          data-testid="toggle-super-caregiver-btn"
+          className="hidden"
+          onClick={() => setSuperCaregiver(!storeIsSuper)}
+        />
       </div>
     </div>
   );

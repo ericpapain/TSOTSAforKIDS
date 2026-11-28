@@ -30,6 +30,7 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
   const [newChildren, setNewChildren] = useState<ChildDraft[]>([
     { first_name: "", birth_date: "", sex: "M" },
   ]);
+  const [formError, setFormError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -55,25 +56,45 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
     return isNaN(num) || num <= 0 ? undefined : num;
   };
 
+  const normalizeDate = (val: string): string => {
+    if (!val) return "";
+    const trimmed = val.trim();
+    const dmyMatch = trimmed.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$/);
+    if (dmyMatch) {
+      const day = dmyMatch[1].padStart(2, "0");
+      const month = dmyMatch[2].padStart(2, "0");
+      const year = dmyMatch[3];
+      return `${year}-${month}-${day}`;
+    }
+    return trimmed;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!parentFirstName || !parentLastName || !parentPhone) return;
 
     const filteredChildren = newChildren.filter(
       (c) => c.first_name.trim().length > 0 || c.birth_date
     );
     if (filteredChildren.length === 0) {
-      alert("Veuillez renseigner au moins un enfant (prénom et date de naissance obligatoires).");
+      const msg = "Veuillez renseigner au moins un enfant (prénom et date de naissance obligatoires).";
+      setFormError(msg);
+      alert(msg);
       return;
     }
     for (let i = 0; i < filteredChildren.length; i++) {
       const c = filteredChildren[i];
       if (c.first_name.trim().length < 2) {
-        alert(`Le prénom de l'enfant #${i + 1} doit comporter au moins 2 caractères.`);
+        const msg = `Le prénom de l'enfant #${i + 1} doit comporter au moins 2 caractères.`;
+        setFormError(msg);
+        alert(msg);
         return;
       }
       if (!c.birth_date) {
-        alert(`La date de naissance de l'enfant #${i + 1} est obligatoire.`);
+        const msg = `La date de naissance de l'enfant #${i + 1} est obligatoire.`;
+        setFormError(msg);
+        alert(msg);
         return;
       }
     }
@@ -89,7 +110,7 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
         locality: locality.trim() || undefined,
         children: filteredChildren.map((c) => ({
           first_name: c.first_name.trim(),
-          birth_date: c.birth_date,
+          birth_date: normalizeDate(c.birth_date),
           sex: c.sex,
           weight_kg: parseOptionalFloat(c.weight_kg),
           height_cm: parseOptionalFloat(c.height_cm),
@@ -99,36 +120,52 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      let detail = "Erreur inattendue du serveur.";
+      let detail = "Impossible d'enrôler la famille. Vérifiez les informations saisies.";
       if (err && typeof err === "object") {
         const e = err as Record<string, unknown>;
-        const innerErr = e.error as Record<string, unknown> | undefined;
-        if (Array.isArray(innerErr?.details) && innerErr.details.length > 0) {
-          const d0 = innerErr.details[0] as { msg?: string; message?: string };
-          detail = d0.msg || d0.message || JSON.stringify(d0);
-        } else if (Array.isArray(e.detail) && e.detail.length > 0) {
-          const d0 = e.detail[0] as { msg?: string; message?: string };
-          detail = d0.msg || d0.message || JSON.stringify(d0);
-        } else if (typeof innerErr?.message === "string") {
-          detail = innerErr.message;
-        } else if (typeof e.detail === "string") {
-          detail = e.detail;
-        } else if (typeof e.message === "string") {
+        const inner = (e.error || e.data || (e.response as Record<string, unknown> | undefined)?.data) as
+          | Record<string, unknown>
+          | undefined;
+        const rawArray = inner?.details || inner?.detail || e.details || e.detail;
+
+        if (Array.isArray(rawArray) && rawArray.length > 0) {
+          detail = rawArray
+            .map((item: unknown) => {
+              if (typeof item === "string") return item;
+              if (item && typeof item === "object") {
+                const obj = item as Record<string, unknown>;
+                const loc = Array.isArray(obj.loc) ? obj.loc.filter((x) => x !== "body").join(".") : "";
+                const msg = (obj.msg || obj.message || JSON.stringify(obj)) as string;
+                return loc ? `${loc}: ${msg}` : msg;
+              }
+              return String(item);
+            })
+            .join("\n• ");
+        } else if (typeof inner?.message === "string" && inner.message.trim() && inner.message !== "[object Object]") {
+          detail = inner.message;
+        } else if (typeof inner?.detail === "string" && inner.detail.trim() && inner.detail !== "[object Object]") {
+          detail = inner.detail;
+        } else if (typeof e.message === "string" && e.message.trim() && e.message !== "[object Object]") {
           detail = e.message;
+        } else if (typeof e.detail === "string" && e.detail.trim() && e.detail !== "[object Object]") {
+          detail = e.detail;
+        } else if (err instanceof Error && err.message && err.message !== "[object Object]") {
+          detail = err.message;
         } else {
           try {
-            detail = JSON.stringify(err);
+            const str = JSON.stringify(err);
+            if (str && str !== "{}" && str !== "[]") detail = str;
           } catch {
-            detail = String(err);
+            // keep default
           }
         }
-      } else if (typeof err === "string") {
+      } else if (typeof err === "string" && err.trim() && err !== "[object Object]") {
         detail = err;
+      } else if (err instanceof Error && err.message && err.message !== "[object Object]") {
+        detail = err.message;
       }
-      if (detail === "[object Object]" || detail === "{}" || !detail) {
-        detail = "Impossible d'enrôler la famille. Vérifiez les informations saisies.";
-      }
-      alert(`Erreur lors de l'enrôlement : ${detail}`);
+      setFormError(detail);
+      alert(`Erreur lors de l'enrôlement :\n${detail}`);
     }
   };
 
@@ -142,6 +179,11 @@ export const EnrollFamilyModal: React.FC<EnrollFamilyModalProps> = ({
         <p className="text-xs text-text-secondary mb-4">
           Création du compte famille et des dossiers enfants rattachés.
         </p>
+        {formError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded text-xs whitespace-pre-line" data-testid="enroll-family-error-banner">
+            ⚠️ <strong>Erreur :</strong> {formError}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-3.5 text-left">
           <div className="grid grid-cols-2 gap-2">
             <div>

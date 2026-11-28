@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../api/authContext";
 import { getWebApiClient } from "../../api/client";
+import { userStore } from "../../features/user/userStore";
 import { Button } from "../../components/Button";
 import { Notice } from "../../components/Notice";
 import { CAMEROON_REGIONS } from "../../features/reference/cameroonRegions";
@@ -148,6 +149,7 @@ export const AuthRegisterForm: React.FC<AuthRegisterFormProps> = ({
               permissions: data.user.permissions || ["patients.register"],
               name: data.user.display_name || `${cleanFirstName} ${cleanLastName}`.trim(),
             };
+            userStore.clear();
             setSession(newSession, data.access_token, data.refresh_token);
             navigate("/famille", { replace: true });
           } else {

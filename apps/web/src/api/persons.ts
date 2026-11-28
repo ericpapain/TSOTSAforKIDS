@@ -215,15 +215,31 @@ export interface DoctorUser {
   canReadAll: boolean;
   canAssign: boolean;
   canValidateStaff: boolean;
+  canManageTrash?: boolean;
+}
+
+export interface FieldAgentUser {
+  id: string;
+  name: string;
+  email: string;
+  locality: string;
+  region: string;
+  canCreateLocalProducts: boolean;
+  canManageTrash: boolean;
+  canDeleteAssigned: boolean;
 }
 
 export async function listAllNetworkPatients(): Promise<NetworkPatient[]> {
   try {
     const client = getWebApiClient().client;
-    const res = await (client as unknown as { GET: (url: string) => Promise<{ data: NetworkPatient[] }> })
+    const res = await (client as unknown as { GET: (url: string) => Promise<{ data?: NetworkPatient[]; error?: unknown }> })
       .GET("/v1/patients/all");
+    if (res.error) {
+      console.warn("API /v1/patients/all returned error:", res.error);
+    }
     return res.data || [];
-  } catch {
+  } catch (err) {
+    console.error("Failed to fetch /v1/patients/all:", err);
     return [];
   }
 }
@@ -233,6 +249,17 @@ export async function listActiveDoctors(): Promise<DoctorUser[]> {
     const client = getWebApiClient().client;
     const res = await (client as unknown as { GET: (url: string) => Promise<{ data: DoctorUser[] }> })
       .GET("/v1/staff/doctors");
+    return res.data || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function listActiveFieldAgents(): Promise<FieldAgentUser[]> {
+  try {
+    const client = getWebApiClient().client;
+    const res = await (client as unknown as { GET: (url: string) => Promise<{ data: FieldAgentUser[] }> })
+      .GET("/v1/staff/field-agents");
     return res.data || [];
   } catch {
     return [];
@@ -256,6 +283,32 @@ export async function revokePermission(targetUserId: string, permissionCode: str
     body: { target_user_id: targetUserId, permission_code: permissionCode },
   });
 }
+
+export interface AssignedPatient {
+  id: string;
+  pseudonym: string;
+  first_name: string;
+  birth_date: string;
+  sex: string;
+  region_id?: string | null;
+  organization_id: string;
+  primary_caregiver_id?: string | null;
+  care_started_at: string;
+  created_at?: string | null;
+  has_active_consent?: boolean;
+}
+
+export async function listMyAssignedPatients(): Promise<AssignedPatient[]> {
+  try {
+    const client = getWebApiClient().client;
+    const res = await (client as unknown as { GET: (url: string) => Promise<{ data: AssignedPatient[] }> })
+      .GET("/v1/caregiver/patients/my");
+    return res.data || [];
+  } catch {
+    return [];
+  }
+}
+
 
 
 

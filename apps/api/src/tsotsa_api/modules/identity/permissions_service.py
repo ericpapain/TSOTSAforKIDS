@@ -74,9 +74,9 @@ class PermissionsService:
         target_roles = await self.id_repo.get_user_role_codes(target_user.id)
 
         if not is_admin:
-            if "caregiver" not in target_roles:
+            if not ({"caregiver", "field_agent"} & set(target_roles)):
                 raise ForbiddenError(
-                    "Les super soignants peuvent déléguer des droits uniquement à des soignants."
+                    "Les super soignants peuvent déléguer des droits uniquement à des soignants ou agents de terrain."
                 )
 
         # 5. Retrieve permission entity

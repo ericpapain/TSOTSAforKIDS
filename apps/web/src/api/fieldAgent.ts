@@ -12,6 +12,38 @@ export interface EnrolledChild {
   parent_email?: string | null;
   parent_phone?: string | null;
   assigned_doctor_name?: string | null;
+  is_deletion_locked?: boolean;
+}
+
+export interface FamilyTreeChild {
+  id: string;
+  pseudonym: string;
+  first_name: string;
+  birth_date: string;
+  sex: "M" | "F";
+  status: "pending" | "validated" | "refused" | "archived";
+  assigned_doctor_name?: string | null;
+  is_deletion_locked: boolean;
+  created_at?: string;
+}
+
+export interface FamilyTreeNode {
+  parent_id: string;
+  parent_name: string;
+  parent_phone: string;
+  parent_email?: string | null;
+  locality?: string | null;
+  region_name?: string | null;
+  children: FamilyTreeChild[];
+}
+
+export async function getFamiliesTree(): Promise<FamilyTreeNode[]> {
+  const client = getWebApiClient().client;
+  const res = await (client as unknown as {
+    GET: (url: string) => Promise<{ data?: FamilyTreeNode[]; error?: unknown }>;
+  }).GET("/v1/field-agent/families-tree");
+  if (res.error) throw res.error;
+  return res.data || [];
 }
 
 export interface EnrollFamilyPayload {

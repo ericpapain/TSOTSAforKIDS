@@ -122,7 +122,7 @@ async def require_verified_caregiver(
     repo = IdentityRepository(db)
     roles = await repo.get_user_role_codes(user.id)
 
-    if "admin" in roles:
+    if "admin" in roles or "super_caregiver" in roles:
         return user
 
     if "caregiver" not in roles:

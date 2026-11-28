@@ -254,7 +254,7 @@ export const FamilyPersonsPage: React.FC = () => {
                     </div>
                     <div className="flex justify-between">
                       <span>{t("mobile:history.lastIntake", "Dernière prise")} :</span>
-                      <span className="font-bold text-[#17302A]">{child.lastIntakeTime || "12:30"}</span>
+                      <span className="font-bold text-[#17302A]">{child.lastIntakeTime || "Aucune prise"}</span>
                     </div>
                     {child.secondParentInvite && (
                       <div className="flex justify-between items-center text-amber-700">

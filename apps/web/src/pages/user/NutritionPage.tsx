@@ -16,7 +16,10 @@ import { UserNavTabs } from "./UserNavTabs";
 import { AddChildModal } from "./AddChildModal";
 import { ChildHealthReportModal } from "../health/ChildHealthReportModal";
 import { useUserStore } from "../../features/user/useUserStore";
+import { userStore } from "../../features/user/userStore";
+import { listFamilyMembers } from "../../api/persons";
 import { recordIntake } from "../../api/intakes";
+import type { ChildMember } from "../../features/user/types";
 
 export const NutritionPage: React.FC = () => {
   const { t, i18n } = useTranslation("nutrition");
@@ -34,11 +37,51 @@ export const NutritionPage: React.FC = () => {
   const [mobileMessage, setMobileMessage] = useState<string | null>(null);
   const [isAddChildOpen, setIsAddChildOpen] = useState(false);
 
-  const { activeChild, customProducts: userCustomProducts, addIntake } = useUserStore();
+  const { children, activeChild, setActiveChild, customProducts: userCustomProducts, addIntake } = useUserStore();
 
   useEffect(() => {
     document.title = t("pageTitle");
   }, [t]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchApiMembers = async () => {
+      try {
+        const members = await listFamilyMembers();
+        if (isMounted && members) {
+          const currentStoreChildren = userStore.getState().children;
+          const mappedMembers: ChildMember[] = members.map((m) => {
+            const existing = currentStoreChildren.find((c) => c.id === m.id || c.code === m.pseudonym);
+            return {
+              id: m.id,
+              code: m.pseudonym,
+              firstName: m.first_name,
+              birthDate: m.birth_date,
+              sex: m.sex,
+              relation: (m.relation as "mother" | "father" | "guardian" | "other") || "mother",
+              weightKg: existing?.weightKg || 8.5,
+              heightCm: existing?.heightCm || 72,
+              muacMm: existing?.muacMm || 120,
+              edema: existing?.edema || "none",
+              status: existing?.status || "normal",
+              validationStatus: m.status || "pending",
+              doctorId: m.doctor_id || existing?.doctorId,
+              doctorName: m.doctor_name || existing?.doctorName || (m.status === "validated" ? "Non assigné" : "En cours d'attribution"),
+              facilityName: existing?.facilityName || "Centre de santé",
+              hasConsent: true,
+            };
+          });
+          userStore.setChildren(mappedMembers);
+        }
+      } catch {
+        // Offline / fallback
+      }
+    };
+    void fetchApiMembers();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const allProducts = useMemo(() => getLocalizedProducts(t, tMedical, locale), [t, tMedical, locale]);
   const selectedProduct = useMemo(
@@ -112,15 +155,6 @@ export const NutritionPage: React.FC = () => {
     navigate("/connexion");
   };
 
-  const handleViewCaregiverSide = () => {
-    authContext?.setSession(
-      { id: "usr-care-demo", name: "Prof. Félicité Ngeufack", role: "caregiver", isVerifiedCaregiver: true },
-      "token-session",
-      "refresh-session"
-    );
-    navigate("/soignant/personnes/A-014");
-  };
-
   return (
     <div className="min-h-screen bg-[#F1F3F2] font-sans">
       <AppHeader space="user" userName={authContext?.session?.name || authContext?.session?.email} onLogout={handleLogout} />
@@ -133,6 +167,63 @@ export const NutritionPage: React.FC = () => {
             className="mb-4 rounded-lg bg-primary-50 border border-primary/20 p-3 text-sm font-semibold text-primary"
           >
             {mobileMessage}
+          </div>
+        )}
+
+        {/* Blocking banner if no children exist */}
+        {children.length === 0 ? (
+          <div
+            data-testid="no-children-banner"
+            className="mb-8 rounded-xl border border-amber-300 bg-amber-50 p-6 text-center shadow-sm"
+          >
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-2xl font-bold">
+              ⚠️
+            </div>
+            <h2 className="text-lg font-bold text-gray-900 mb-2">
+              Vous n'avez pas encore d'enfant enregistré dans votre espace.
+            </h2>
+            <p className="text-sm text-gray-600 max-w-lg mx-auto mb-5">
+              Veuillez d'abord ajouter un enfant pour pouvoir enregistrer une prise alimentaire.
+            </p>
+            <button
+              type="button"
+              data-testid="add-first-child-btn"
+              onClick={() => setIsAddChildOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0F7B5F] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0c634c] shadow transition-colors cursor-pointer"
+            >
+              + Ajouter un enfant
+            </button>
+          </div>
+        ) : children.length > 1 ? (
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 border border-[#D5DEDA] shadow-sm">
+            <span className="text-sm font-bold text-[#5B6B66]">Enfant suivi pour la prise :</span>
+            <div className="flex flex-wrap gap-2">
+              {children.map((child) => {
+                const isSelected = activeChild?.id === child.id;
+                return (
+                  <button
+                    key={child.id}
+                    type="button"
+                    data-testid={`select-child-${child.id}`}
+                    onClick={() => setActiveChild(child.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-[#0F7B5F] text-white shadow-sm ring-2 ring-[#0F7B5F]/20"
+                        : "bg-[#F1F3F2] text-[#17302A] hover:bg-[#E5ECE9]"
+                    }`}
+                  >
+                    {child.firstName} ({child.code})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="mb-6 flex items-center gap-2 rounded-xl bg-white px-4 py-3 border border-[#D5DEDA] text-sm shadow-sm">
+            <span className="font-semibold text-[#5B6B66]">Enfant suivi :</span>
+            <span className="font-bold text-[#0F7B5F] bg-[#E7F4EE] px-3 py-1 rounded-full text-xs">
+              {activeChild?.firstName} ({activeChild?.code})
+            </span>
           </div>
         )}
 
@@ -182,15 +273,26 @@ export const NutritionPage: React.FC = () => {
               <button
                 type="button"
                 data-testid="give-product-btn"
-                onClick={() =>
+                disabled={children.length === 0}
+                onClick={() => {
+                  if (children.length === 0) {
+                    setIsAddChildOpen(true);
+                    return;
+                  }
                   setGiveModalItem({
                     name: selectedProduct.name,
                     unit: selectedProduct.id.startsWith("f-") ? "repas (100 ml)" : "sachet",
-                  })
-                }
-                className="w-full h-[48px] rounded-[9px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[17px] font-bold transition-colors cursor-pointer shadow-sm"
+                  });
+                }}
+                className={`w-full h-[48px] rounded-[9px] text-white text-[17px] font-bold transition-colors shadow-sm ${
+                  children.length === 0
+                    ? "bg-gray-300 cursor-not-allowed opacity-60"
+                    : "bg-[#0F7B5F] hover:bg-[#0c634c] cursor-pointer"
+                }`}
               >
-                {t("productCard.giveButton", { name: activeChild?.firstName || "l'enfant" })}
+                {children.length === 0
+                  ? "Ajouter un enfant d'abord"
+                  : t("productCard.giveButton", { name: activeChild?.firstName || "l'enfant" })}
               </button>
             </div>
           </section>
@@ -247,13 +349,22 @@ export const NutritionPage: React.FC = () => {
               <button
                 type="button"
                 data-testid="give-equivalent-btn"
-                onClick={() =>
+                disabled={children.length === 0}
+                onClick={() => {
+                  if (children.length === 0) {
+                    setIsAddChildOpen(true);
+                    return;
+                  }
                   setGiveModalItem({
                     name: displayedFoods[0]?.name ?? selectedProduct.name,
                     unit: "portion",
-                  })
-                }
-                className="shrink-0 h-[44px] px-5 rounded-[9px] bg-[#0F7B5F] hover:bg-[#0c634c] text-white text-[15px] font-bold transition-colors cursor-pointer"
+                  });
+                }}
+                className={`shrink-0 h-[44px] px-5 rounded-[9px] text-white text-[15px] font-bold transition-colors ${
+                  children.length === 0
+                    ? "bg-gray-300 cursor-not-allowed opacity-60"
+                    : "bg-[#0F7B5F] hover:bg-[#0c634c] cursor-pointer"
+                }`}
               >
                 {t("equivalentsCard.confirmIntakeBtn")}
               </button>
@@ -270,12 +381,11 @@ export const NutritionPage: React.FC = () => {
       />
 
       <ConfirmIntakeModal
-        isOpen={!!giveModalItem}
+        isOpen={!!giveModalItem && !!activeChild}
         personName={activeChild?.firstName || "l'enfant"}
         itemName={giveModalItem?.name ?? selectedProduct.name}
         defaultUnit={giveModalItem?.unit ?? "sachet"}
         onClose={() => setGiveModalItem(null)}
-        onViewCaregiverSide={handleViewCaregiverSide}
         onReportIncident={() => {
           setGiveModalItem(null);
           setIsMealHealthModalOpen(true);
@@ -288,7 +398,7 @@ export const NutritionPage: React.FC = () => {
               foodName: details.foodName,
               quantity: details.quantity,
               unit: details.unit,
-              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              time: details.takenAt,
               date: "Aujourd'hui",
               consumption: details.consumption,
               status: "given",
@@ -311,7 +421,7 @@ export const NutritionPage: React.FC = () => {
         isOpen={isMealHealthModalOpen}
         onClose={() => setIsMealHealthModalOpen(false)}
         personId={activeChild?.id || ""}
-        personName={activeChild?.firstName || "Hamadou"}
+        personName={activeChild?.firstName || "l'enfant"}
         declarationContext="during_meal"
       />
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { DataTable } from "../../components/DataTable";
@@ -6,25 +6,47 @@ import {
   validatePatient,
   validateAndAssignPatient,
   deletePatientByStaff,
+  listActiveDoctors,
   type PendingPatient,
+  type DoctorUser,
 } from "../../api/persons";
 
 interface PendingPatientsTableProps {
   patients: PendingPatient[];
   isLoading: boolean;
   onRefresh: () => void;
+  doctors?: DoctorUser[];
 }
 
 export const PendingPatientsTable: React.FC<PendingPatientsTableProps> = ({
   patients,
   isLoading,
   onRefresh,
+  doctors,
 }) => {
   const [filterRole, setFilterRole] = useState<"all" | "family" | "field_agent">("all");
+  const [activeDoctors, setActiveDoctors] = useState<DoctorUser[]>(doctors || []);
+  const [selectedPatientForAssign, setSelectedPatientForAssign] = useState<PendingPatient | null>(null);
+  const [assignDoctorId, setAssignDoctorId] = useState("");
+  const [assignNotes, setAssignNotes] = useState("");
+  const [isSubmittingAssign, setIsSubmittingAssign] = useState(false);
+
   const [selectedPatientForReject, setSelectedPatientForReject] = useState<PendingPatient | null>(null);
   const [patientRejectReason, setPatientRejectReason] = useState("");
   const [selectedPatientForDelete, setSelectedPatientForDelete] = useState<PendingPatient | null>(null);
   const [patientDeleteReason, setPatientDeleteReason] = useState("");
+
+  useEffect(() => {
+    if (doctors && doctors.length > 0) {
+      setActiveDoctors(doctors);
+      if (!assignDoctorId) setAssignDoctorId(doctors[0].id);
+    } else {
+      void listActiveDoctors().then((docs) => {
+        setActiveDoctors(docs);
+        if (docs.length > 0 && !assignDoctorId) setAssignDoctorId(docs[0].id);
+      });
+    }
+  }, [doctors]);
 
   const filteredPatients = patients.filter((p) => {
     if (filterRole === "all") return true;
@@ -35,17 +57,30 @@ export const PendingPatientsTable: React.FC<PendingPatientsTableProps> = ({
     return true;
   });
 
-  const handleValidate = async (patientId: string) => {
+  const handleOpenAssignModal = (patient: PendingPatient) => {
+    setSelectedPatientForAssign(patient);
+    if (activeDoctors.length > 0) {
+      setAssignDoctorId(activeDoctors[0].id);
+    }
+    setAssignNotes("");
+  };
+
+  const handleConfirmValidateAndAssign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPatientForAssign || !assignDoctorId) return;
+    setIsSubmittingAssign(true);
     try {
-      await validateAndAssignPatient(patientId, {
+      await validateAndAssignPatient(selectedPatientForAssign.id, {
         decision: "validated",
-        doctor_id: "01a1f09e-d065-7f17-996a-7432eabf4854",
-        field_agent_id: "01a1f09e-d067-7918-8d2c-42283f155bc6",
-        notes: "Validation clinique et attribution médicale coordonnées",
+        doctor_id: assignDoctorId,
+        notes: assignNotes || "Validation clinique et attribution médicale coordonnées",
       });
+      setSelectedPatientForAssign(null);
       onRefresh();
     } catch {
       onRefresh();
+    } finally {
+      setIsSubmittingAssign(false);
     }
   };
 
@@ -120,7 +155,7 @@ export const PendingPatientsTable: React.FC<PendingPatientsTableProps> = ({
           <Button
             variant="primary"
             size="sm"
-            onClick={() => handleValidate(r.id)}
+            onClick={() => handleOpenAssignModal(r)}
             testID={`validate-patient-${r.id}`}
           >
             Valider & Attribuer
@@ -267,6 +302,73 @@ export const PendingPatientsTable: React.FC<PendingPatientsTableProps> = ({
                 >
                   Confirmer la suppression
                 </button>
+              </div>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      {selectedPatientForAssign && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <Card className="w-full max-w-[500px] p-6 text-left">
+            <h2 className="text-base font-bold text-text-primary mb-1">
+              Validation & Attribution médicale
+            </h2>
+            <p className="text-xs text-text-secondary mb-4">
+              Dossier pédiatrique : <strong>{selectedPatientForAssign.first_name}</strong> ({selectedPatientForAssign.pseudonym})
+            </p>
+
+            <form onSubmit={handleConfirmValidateAndAssign} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
+                  Médecin référent assigné au suivi * :
+                </label>
+                <select
+                  required
+                  value={assignDoctorId}
+                  onChange={(e) => setAssignDoctorId(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border rounded focus:border-primary bg-white"
+                  data-testid="select-assign-doctor"
+                >
+                  {activeDoctors.map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.name} — {doc.specialty} ({doc.facility})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
+                  Directives cliniques ou notes d'admission (optionnel) :
+                </label>
+                <textarea
+                  rows={2}
+                  value={assignNotes}
+                  onChange={(e) => setAssignNotes(e.target.value)}
+                  placeholder="Ex. Prise en charge MAS avec complication, protocole F-75..."
+                  className="w-full px-3 py-2 text-sm border rounded focus:border-primary"
+                  data-testid="input-assign-notes"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-border">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedPatientForAssign(null)}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmittingAssign || !assignDoctorId}
+                  testID="confirm-validate-assign-btn"
+                >
+                  {isSubmittingAssign ? "Validation en cours..." : "Confirmer et Assigner"}
+                </Button>
               </div>
             </form>
           </Card>

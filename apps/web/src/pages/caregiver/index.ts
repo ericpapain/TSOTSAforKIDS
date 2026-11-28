@@ -15,3 +15,4 @@ export { SupervisionPatientsPage } from "./SupervisionPatientsPage";
 export { SupervisionAssociationPage } from "./SupervisionAssociationPage";
 export { SupervisionValidationPage } from "./SupervisionValidationPage";
 export { SupervisionDelegationsPage } from "./SupervisionDelegationsPage";
+export { TrashPage } from "./TrashPage";

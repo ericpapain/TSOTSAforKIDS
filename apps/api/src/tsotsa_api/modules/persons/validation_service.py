@@ -94,6 +94,10 @@ class PatientValidationService:
             return []
 
         p_ids = [p.id for p in persons]
+        from tsotsa_api.modules.food_database.models import Region
+        reg_res = await self.session.execute(select(Region))
+        reg_map = {r.id: r.name for r in reg_res.scalars().all()}
+
         care_stmt = (
             select(PersonCare, User)
             .join(User, PersonCare.primary_caregiver_id == User.id)
@@ -140,7 +144,7 @@ class PatientValidationService:
                     "birth_date": str(p.birth_date),
                     "age": age_str,
                     "gender": "Garçon" if p.sex == "M" else "Fille",
-                    "region": p.region_id or "Littoral",
+                    "region": reg_map.get(p.region_id, p.region_id or "Littoral"),
                     "facility": "Hôpital de référence",
                     "status": stat,
                     "assignedDoctorId": doc_id,
